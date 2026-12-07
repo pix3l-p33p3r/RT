@@ -46,6 +46,13 @@ void	blit_frame(t_vars *vars)
 	if (!vars->mlx_img || !vars->mlx_img->img)
 		return ;
 	mlx_put_image_to_window(vars->mlx, vars->win, vars->mlx_img->img, 0, 0);
+	hud_draw(vars);
+}
+
+int	expose_hook(t_vars *vars)
+{
+	blit_frame(vars);
+	return (0);
 }
 
 void	render(t_vars *vars)

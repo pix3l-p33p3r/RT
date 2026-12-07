@@ -43,6 +43,7 @@ static void	free_mlx(t_vars *vars)
 		free(vars->mlx_img);
 		vars->mlx_img = NULL;
 	}
+	hud_destroy(vars);
 	if (vars->mlx && vars->win)
 		mlx_destroy_window(vars->mlx, vars->win);
 	if (vars->mlx)

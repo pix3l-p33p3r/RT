@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 echo "=== 1. Norminette ==="
 if norminette Image Material Matrix Objects Parallel Transformation gpu libft parsing \
-  camera.c cleanup.c controls.c main.c main.h raytrace.c raytrace_utils.c \
+  camera.c cleanup.c controls.c hud.c hud_sys.c main.c main.h raytrace.c raytrace_utils.c \
   vector.c vector1.c vector2.c | grep -v ': OK!'; then
   exit 1
 fi

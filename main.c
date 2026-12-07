@@ -30,6 +30,7 @@ static int	past_frame_cap(t_vars *vars)
 int	loop(t_vars *vars)
 {
 	char	*out;
+	double	t0;
 
 	if (past_frame_cap(vars))
 	{
@@ -45,20 +46,16 @@ int	loop(t_vars *vars)
 		apply_scene_motion(vars);
 		reset_accum(vars);
 	}
+	t0 = hud_now_sec();
 	raytrace(vars);
 	if (vars->animate)
 		vars->tick++;
+	hud_update(vars, (hud_now_sec() - t0) * 1000.0);
 	render(vars);
 	return (0);
 }
 
-int	expose_hook(t_vars *vars)
-{
-	blit_frame(vars);
-	return (0);
-}
-
-static void	init_scene_and_mlx(t_vars *vars, char *path)
+static void	init_env(t_vars *vars)
 {
 	char	*env;
 
@@ -71,6 +68,16 @@ static void	init_scene_and_mlx(t_vars *vars, char *path)
 	vars->max_frames = 1337;
 	if (env && atoi(env) > 0)
 		vars->max_frames = atoi(env);
+	vars->hud.cpu_pct = -1;
+	vars->hud.gpu_pct = -1;
+	vars->hud.temp_c = -1;
+	vars->hud.show = (getenv("RT_HUD")
+			&& strcmp(getenv("RT_HUD"), "1") == 0);
+}
+
+static void	init_scene_and_mlx(t_vars *vars, char *path)
+{
+	init_env(vars);
 	vars->len = 100;
 	vars->objects = ft_calloc(vars->len + 1, sizeof(t_object));
 	vars->len1 = 100;

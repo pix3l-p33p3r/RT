@@ -19,24 +19,6 @@ void	reset_accum(t_vars *vars)
 	gpu_reset_camera(vars);
 }
 
-void	rebuild_camera(t_camera *cam)
-{
-	t_vector	up;
-
-	cam->up_vector = new_vec(0.0f, 0.0f, 1.0f);
-	cam->cam_w = normalized(cam->cam_w);
-	up = cam->up_vector;
-	if (fabsf(cam->cam_w.z) > 0.999f)
-		up = new_vec(0.0f, 1.0f, 0.0f);
-	cam->cam_u = normalized(cross_product(cam->cam_w, up));
-	cam->cam_v = normalized(cross_product(cam->cam_u, cam->cam_w));
-	cam->lookat = add_vec(cam->origin, cam->cam_w);
-	cam->screen_center = add_vec(cam->origin,
-			scale_vec(cam->cam_w, cam->focal_length));
-	cam->screen_u = scale_vec(cam->cam_u, cam->horizontal);
-	cam->screen_v = scale_vec(cam->cam_v, cam->horizontal / cam->aspect_ratio);
-}
-
 static int	move_camera(int keycode, t_camera *cam)
 {
 	t_vector	delta;
@@ -87,6 +69,19 @@ static int	rotate_camera(int keycode, t_camera *cam)
 	return (1);
 }
 
+static void	toggle_gpu(t_vars *vars)
+{
+	vars->use_gpu = !vars->use_gpu;
+	if (vars->use_gpu && !vars->gpu_ok && !gpu_init(vars))
+		vars->use_gpu = 0;
+	if (vars->use_gpu)
+		printf("[rt] Mode: GPU\n");
+	else
+		printf("[rt] Mode: CPU\n");
+	fflush(stdout);
+	reset_accum(vars);
+}
+
 int	handle_keypress(int keycode, t_vars *vars)
 {
 	if (keycode == 65307)
@@ -96,16 +91,14 @@ int	handle_keypress(int keycode, t_vars *vars)
 	else if (keycode == 118)
 		cycle_stereo(vars);
 	else if (keycode == 103)
+		toggle_gpu(vars);
+	else if (keycode == 107)
 	{
-		vars->use_gpu = !vars->use_gpu;
-		if (vars->use_gpu && !vars->gpu_ok && !gpu_init(vars))
-			vars->use_gpu = 0;
-		if (vars->use_gpu)
-			printf("[rt] Mode: GPU\n");
-		else
-			printf("[rt] Mode: CPU\n");
-		fflush(stdout);
-		reset_accum(vars);
+		vars->hud.show = !vars->hud.show;
+		vars->hud.last_poll = 0.0;
+		if (vars->hud.show)
+			hud_poll_sys(&vars->hud);
+		blit_frame(vars);
 	}
 	else if (move_camera(keycode, &vars->camera)
 		|| rotate_camera(keycode, &vars->camera))

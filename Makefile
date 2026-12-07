@@ -85,6 +85,8 @@ SRCS = 	./parsing/miniRT.c\
 		gpu/cl_motion.c \
 		controls.c \
 		cleanup.c \
+		hud.c \
+		hud_sys.c \
 		main.c
 
 OBJS = $(SRCS:.c=.o)

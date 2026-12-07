@@ -18,6 +18,7 @@
 # include <math.h>
 # include <limits.h>
 # include <pthread.h>
+# include <time.h>
 # include "libft/libft.h"
 # define MAXFLOAT 3.40282346638528859811704183484516925e+38F
 # define M_PI 3.14159265358979323846
@@ -167,6 +168,20 @@ typedef struct s_ambiant
 	t_vector	color;
 }	t_ambiant;
 
+typedef struct s_hud
+{
+	int					show;
+	double				fps;
+	double				ms;
+	double				last_poll;
+	unsigned long long	cpu_tot;
+	unsigned long long	cpu_idl;
+	int					cpu_pct;
+	int					gpu_pct;
+	int					temp_c;
+	void				*bar;
+}	t_hud;
+
 typedef struct s_vars
 {
 	void			*mlx;
@@ -191,6 +206,7 @@ typedef struct s_vars
 	void			*gpu;
 	int				animate;
 	int				tick;
+	t_hud			hud;
 }	t_vars;
 
 typedef struct s_norm
@@ -373,6 +389,11 @@ void			set_pixel(t_image *image, int x, int y, t_vector color);
 t_data			*new_mlx_img(t_vars *vars);
 void			blit_frame(t_vars *vars);
 int				expose_hook(t_vars *vars);
+double			hud_now_sec(void);
+void			hud_poll_sys(t_hud *h);
+void			hud_update(t_vars *vars, double dt_ms);
+void			hud_draw(t_vars *vars);
+void			hud_destroy(t_vars *vars);
 
 // objects
 void			raytrace(t_vars *vars);
