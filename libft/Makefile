@@ -12,6 +12,7 @@
 
 NAME = libft.a
 
+CC = gcc
 CFLAGS = -Wall -Werror -Wextra -Wno-unused-result -std=gnu11 -Ofast
 #CFLAGS += -fsanitize=address -g3
 

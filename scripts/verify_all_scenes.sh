@@ -14,7 +14,7 @@ echo "=== 2. Build + 8 Unit Tests ==="
 make re >/dev/null
 for t in tests/test_*.c; do
   bin="${t%.c}"
-  cc -Wall -Wextra -Werror -std=gnu11 -Ofast -o "$bin" "$t" -lm
+  gcc -Wall -Wextra -Werror -std=gnu11 -Ofast -o "$bin" "$t" -lm
   "$bin" >/dev/null
   rm -f "$bin"
 done

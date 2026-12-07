@@ -12,7 +12,7 @@
 
 NAME = rt
 
-CC = cc
+CC = gcc
 CFLAGS = -Wall -Wextra -Werror -std=gnu11 -DCL_TARGET_OPENCL_VERSION=120
 CFLAGS += -Ofast
 # CFLAGS += -fsanitize=address -fsanitize=leak -g3 
