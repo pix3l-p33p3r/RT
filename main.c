@@ -15,11 +15,23 @@
 #include "parsing/miniRT.h"
 #include <string.h>
 
+static int	past_frame_cap(t_vars *vars)
+{
+	if (vars->max_frames <= 0)
+		return (0);
+	if (vars->animate && getenv("RT_MAX_FRAMES")
+		&& vars->tick >= vars->max_frames)
+		return (1);
+	if (!vars->animate && vars->frames >= vars->max_frames)
+		return (1);
+	return (0);
+}
+
 int	loop(t_vars *vars)
 {
 	char	*out;
 
-	if (vars->max_frames > 0 && vars->frames >= vars->max_frames)
+	if (past_frame_cap(vars))
 	{
 		out = getenv("RT_EXPORT_PATH");
 		if (out && *out)
@@ -28,7 +40,14 @@ int	loop(t_vars *vars)
 			close_hook(vars);
 		return (0);
 	}
+	if (vars->animate)
+	{
+		apply_scene_motion(vars);
+		reset_accum(vars);
+	}
 	raytrace(vars);
+	if (vars->animate)
+		vars->tick++;
 	render(vars);
 	return (0);
 }
@@ -58,6 +77,7 @@ static void	init_scene_and_mlx(t_vars *vars, char *path)
 	vars->lights = ft_calloc(vars->len1 + 1, sizeof(t_light));
 	check_element(path);
 	read_scenes(path, vars);
+	capture_rest_pose(vars);
 	vars->image = new_image();
 	vars->buffer_img = calloc(WIDTH * HEIGHT, sizeof(t_vector));
 	vars->mlx = mlx_init();

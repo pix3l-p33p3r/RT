@@ -36,6 +36,9 @@ SRCS = 	./parsing/miniRT.c\
 		./parsing/check_extra.c\
 		./parsing/check_shapes2.c\
 		./parsing/check_bonus_shapes.c\
+		./parsing/motion.c\
+		./parsing/elements.c\
+		./parsing/kepler.c\
 		./parsing/myatoi.c\
 		vector.c \
 		vector1.c \
@@ -79,6 +82,7 @@ SRCS = 	./parsing/miniRT.c\
 		gpu/cl_scene.c \
 		gpu/cl_camera.c \
 		gpu/cl_render.c \
+		gpu/cl_motion.c \
 		controls.c \
 		cleanup.c \
 		main.c
@@ -122,10 +126,14 @@ test_stereo:
 	$(CC) $(CFLAGS) -o tests/test_stereo tests/test_stereo.c -lm
 	./tests/test_stereo
 
+test_orbit:
+	$(CC) $(CFLAGS) -o tests/test_orbit tests/test_orbit.c -lm
+	./tests/test_orbit
+
 clean :
 	make clean -C ./libft
 	rm -rf $(OBJS)
-	rm -f tests/test_cone_quad tests/test_reflect tests/test_refract tests/test_surface tests/test_shapes2 tests/test_csg_torus tests/test_stereo
+	rm -f tests/test_cone_quad tests/test_reflect tests/test_refract tests/test_surface tests/test_shapes2 tests/test_csg_torus tests/test_stereo tests/test_orbit
 
 fclean : clean
 	make fclean -C ./libft
@@ -133,4 +141,4 @@ fclean : clean
 
 re : fclean all
 
-.PHONY : all clean fclean re test_cone test_reflect test_refract test_surface test_shapes2 test_csg_torus test_stereo
+.PHONY : all clean fclean re test_cone test_reflect test_refract test_surface test_shapes2 test_csg_torus test_stereo test_orbit

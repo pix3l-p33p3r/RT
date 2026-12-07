@@ -5,7 +5,7 @@
 All shapes accept optional trailing material parameters (preserving backwards compatibility with legacy scenes):
 
 ```text
-[mirror [transp [ior [pattern [bump [ppm_path]]]]]]
+[mirror [transp [ior [pattern [bump [ppm_path [orbit]]]]]]]
 ```
 
 | Field | Range | Behavior |
@@ -16,6 +16,7 @@ All shapes accept optional trailing material parameters (preserving backwards co
 | `pattern` | `0–4` | `0` solid · `1` checker · `2` stripe · `3` marble · `4` PPM image texture |
 | `bump` | `0.0–2.0` | Tangent-frame sin/cos normal perturbation |
 | `ppm_path` | path | Binary P6 or ASCII P3 PPM file (only when `pattern == 4`) |
+| `orbit` | `-3–3` | Mean motion, radians per frame. Then optional `incl drift ecc node peri phase axis` (radians, except `axis`). `0` orbit and drift stays put. Scenes: `orbit_demo.rt`, `solar_system.rt`, `milkyway_drift.rt` |
 
 ### Elements & Primitives
 

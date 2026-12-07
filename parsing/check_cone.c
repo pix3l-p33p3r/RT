@@ -50,8 +50,7 @@ static void	parse_surface_mat(t_object *obj, char *line, int *i)
 	}
 	if (obj->pattern == PAT_PPM)
 		parse_ppm_path(obj, line, i);
-	if (line[*i])
-		unexpected_error(line, *i);
+	parse_orbit(obj, line, i);
 }
 
 void	parse_optional_mat(t_object *obj, char *line, int *i)

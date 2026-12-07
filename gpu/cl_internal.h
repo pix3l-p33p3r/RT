@@ -111,5 +111,7 @@ void	cl_assign_bands(t_gpu *g);
 int		cl_init_device(t_gpu_dev *d, const char *src, size_t slen);
 int		cl_upload_scene(t_gpu *g, t_vars *vars);
 void	cl_pack_cam(t_gpu_cam *c, t_vars *vars);
+void	pack_scene(t_gpu *g, t_vars *vars, t_gpu_scene *sc);
+int		cl_refresh_objects(t_gpu *g, t_vars *vars);
 
 #endif

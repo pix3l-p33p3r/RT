@@ -52,7 +52,7 @@ static void	pack_obj(t_gpu_obj *o, t_object *e)
 		o->radius = e->scale.x;
 }
 
-static void	pack_scene(t_gpu *g, t_vars *vars, t_gpu_scene *sc)
+void	pack_scene(t_gpu *g, t_vars *vars, t_gpu_scene *sc)
 {
 	int	i;
 
@@ -108,6 +108,8 @@ int	cl_upload_scene(t_gpu *g, t_vars *vars)
 	t_gpu_scene	sc;
 	int			i;
 
+	if (g->scene_uploaded && vars->animate)
+		return (cl_refresh_objects(g, vars));
 	if (g->scene_uploaded)
 		return (1);
 	ft_bzero(&sc, sizeof(sc));

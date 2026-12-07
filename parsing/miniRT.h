@@ -56,6 +56,7 @@ void		check_torus(t_vars *var, char *line, int i);
 void		check_neg_sphere(t_vars *var, char *line, int i);
 void		append_light(t_vars *var, t_light light);
 void		parse_optional_mat(t_object *obj, char *line, int *i);
+void		parse_orbit(t_object *obj, char *line, int *i);
 void		check_all_scenes(t_vars *var, char *line, int i);
 void		ft_free(t_object **s);
 int			skip_space(char *str, int i);

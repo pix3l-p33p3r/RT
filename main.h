@@ -137,6 +137,15 @@ typedef struct s_object
 	float		ior;
 	int			pattern;
 	float		bump;
+	float		orbit;
+	float		incl;
+	float		drift;
+	float		ecc;
+	float		node;
+	float		peri;
+	float		phase;
+	float		axis;
+	t_vector	home;
 	t_ppm		*tex;
 	int			is_neg;
 	t_matrix	**gtfm;
@@ -180,6 +189,8 @@ typedef struct s_vars
 	int				use_gpu;
 	int				gpu_ok;
 	void			*gpu;
+	int				animate;
+	int				tick;
 }	t_vars;
 
 typedef struct s_norm
@@ -291,6 +302,11 @@ void			gpu_shutdown(t_vars *vars);
 int				gpu_raytrace(t_vars *vars);
 void			gpu_reset_camera(t_vars *vars);
 void			reset_accum(t_vars *vars);
+void			capture_rest_pose(t_vars *vars);
+void			apply_scene_motion(t_vars *vars);
+void			plane_xy(t_object *o, int tick, float *x, float *y);
+void			rot_peri(t_object *o, float *x, float *y);
+void			tilt_node(t_object *o, float x1, float y1, t_vector *p);
 void			rebuild_camera(t_camera *cam);
 int				handle_keypress(int keycode, t_vars *vars);
 void			export_ppm(t_vars *vars, const char *path);

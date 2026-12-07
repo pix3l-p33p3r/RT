@@ -12,6 +12,7 @@ tests/test_surface
 tests/test_shapes2
 tests/test_csg_torus
 tests/test_stereo
+tests/test_orbit
 render_out.ppm
 
 # editor / OS
@@ -27,3 +28,13 @@ rt.en.subject.pdf
 rt_subject.txt
 165ce12f870c1513a0983278d46918f7.jpg
 *.deb
+
+# Nix devenv / direnv generated caches
+.devenv/
+.direnv/
+.devenv.flake.nix
+.pre-commit-config.yaml
+.envrc
+devenv.nix
+devenv.yaml
+devenv.lock

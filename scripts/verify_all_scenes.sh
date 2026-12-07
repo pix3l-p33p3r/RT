@@ -10,10 +10,10 @@ if norminette Image Material Matrix Objects Parallel Transformation gpu libft pa
 fi
 echo "Norminette: 100% OK"
 
-echo "=== 2. Build + 7 Unit Tests ==="
+echo "=== 2. Build + 8 Unit Tests ==="
 make re >/dev/null
-make test_cone test_reflect test_refract test_surface test_shapes2 test_csg_torus test_stereo >/dev/null
-echo "All 7 unit tests: OK"
+make test_cone test_reflect test_refract test_surface test_shapes2 test_csg_torus test_stereo test_orbit >/dev/null
+echo "All 8 unit tests: OK"
 
 echo "=== 3. Smoke-test all .rt scenes (CPU 20 threads) ==="
 count=0
