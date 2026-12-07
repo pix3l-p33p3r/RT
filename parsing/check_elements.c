@@ -37,7 +37,7 @@ void	check_all_scenes(t_vars *var, char *line, int i)
 	else
 	{
 		printf("Error : unexpected behavior\n");
-		exit(EXIT_FAILURE);
+		parse_exit();
 	}
 }
 
@@ -47,6 +47,7 @@ void	check_ambient_lightning(t_vars *var, char *line, int i)
 
 	i++;
 	ambient = ft_calloc(1, sizeof(t_ambiant));
+	var->ambient = ambient;
 	ambient->ratio = parse_number(line, &i);
 	check_numbers(ambient->ratio, 0.0, 1.0);
 	ambient->color = parse_vector(line, &i);
@@ -57,7 +58,6 @@ void	check_ambient_lightning(t_vars *var, char *line, int i)
 		unexpected_error(line, i);
 	ambient->color = scale_vec(ambient->color, 1.0f / 255.0f);
 	ambient->color = scale_vec(ambient->color, ambient->ratio);
-	var->ambient = ambient;
 	free(line);
 }
 

@@ -38,14 +38,14 @@ t_vector	parse_vector(char *str, int *j)
 	if (str[*j] != ',')
 	{
 		printf("Parsing Error : missing comma\n");
-		exit(EXIT_FAILURE);
+		parse_exit();
 	}
 	(*j)++;
 	res.y = parse_number(str, j);
 	if (str[*j] != ',')
 	{
 		printf("Parsing Error : missing comma\n");
-		exit(EXIT_FAILURE);
+		parse_exit();
 	}
 	(*j)++;
 	res.z = parse_number(str, j);
@@ -57,6 +57,7 @@ void	add_object(t_vars *var, t_object obj)
 	t_object	*tmp;
 
 	var->objects[var->pos] = obj;
+	parse_ctx()->tex = NULL;
 	var->pos++;
 	if (var->pos + 1 == var->len)
 	{
@@ -72,28 +73,28 @@ void	read_scenes(char *filename, t_vars *var)
 {
 	char	*line;
 	int		fd;
-	int		i;
 
-	(void)var;
 	fd = open(filename, O_RDONLY);
+	parse_ctx()->fd = fd;
 	if (fd == -1)
 	{
 		printf("Parsing Error : file descriptor failed\n");
-		exit(EXIT_FAILURE);
+		parse_exit();
 	}
 	while (1)
 	{
 		line = get_next_line(fd);
 		if (!line)
 			break ;
+		parse_ctx()->line = line;
 		if (line[0] == '#')
-		{
-			free (line);
-			continue ;
-		}
-		i = skip_space(line, 0);
-		check_all_scenes(var, line, i);
+			free(line);
+		else
+			check_all_scenes(var, line, skip_space(line, 0));
+		parse_ctx()->line = NULL;
 	}
+	close(fd);
+	parse_ctx()->fd = -1;
 }
 
 void	check_element(char *str)
@@ -117,5 +118,8 @@ void	check_element(char *str)
 		else
 			free(elem.line);
 	}
+	if (elem.fd >= 0)
+		close(elem.fd);
+	parse_ctx()->fd = -1;
 	missing_check(&elem);
 }

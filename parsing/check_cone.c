@@ -29,6 +29,7 @@ static void	parse_ppm_path(t_object *obj, char *line, int *i)
 	if (path)
 	{
 		obj->tex = load_ppm(path);
+		parse_ctx()->tex = obj->tex;
 		free(path);
 	}
 	*i = skip_space(line, *i);

@@ -44,3 +44,29 @@ void	parse_orbit(t_object *obj, char *line, int *i)
 	if (line[*i])
 		unexpected_error(line, *i);
 }
+
+t_parse_ctx	*parse_ctx(void)
+{
+	static t_parse_ctx	ctx;
+
+	return (&ctx);
+}
+
+void	parse_exit(void)
+{
+	t_parse_ctx	*ctx;
+
+	ctx = parse_ctx();
+	free(ctx->line);
+	ctx->line = NULL;
+	if (ctx->fd >= 0)
+		close(ctx->fd);
+	ctx->fd = -1;
+	get_next_line(-1);
+	free_ppm(ctx->tex);
+	ctx->tex = NULL;
+	if (ctx->vars)
+		cleanup_vars(ctx->vars);
+	ctx->vars = NULL;
+	exit(EXIT_FAILURE);
+}

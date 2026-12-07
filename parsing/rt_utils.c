@@ -31,7 +31,7 @@ void	check_numbers(float num, float min, float max)
 	if (num < min || num > max)
 	{
 		printf("Parsing Error : unexpected number\n");
-		exit(EXIT_FAILURE);
+		parse_exit();
 	}
 }
 
@@ -47,5 +47,5 @@ int	check_extention(char *str)
 void	unexpected_error(char *line, int i)
 {
 	printf("Error: unexpected %c\n", line[i]);
-	exit(EXIT_FAILURE);
+	parse_exit();
 }

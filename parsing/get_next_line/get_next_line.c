@@ -15,6 +15,13 @@
 char	*ft_setlines(char *str);
 char	*ft_savenextline(char *str);
 
+static char	*gnl_reset(char **buf)
+{
+	free(*buf);
+	*buf = NULL;
+	return (NULL);
+}
+
 char	*get_next_line(int fd)
 {
 	static char	*nextone;
@@ -22,14 +29,14 @@ char	*get_next_line(int fd)
 	char		*line;
 	int			n;
 
-	if ((fd < 0 || fd > 10240) || BUFFER_SIZE <= 0)
-		return (0);
+	if (fd < 0 || fd > 10240 || BUFFER_SIZE <= 0)
+		return (gnl_reset(&nextone));
 	n = 1;
 	while (!(ft_strchr1(nextone, '\n')) && n != 0)
 	{
 		n = read(fd, s, BUFFER_SIZE);
 		if (n == -1)
-			return (NULL);
+			return (gnl_reset(&nextone));
 		s[n] = '\0';
 		nextone = ft_strjoin1(nextone, s);
 	}

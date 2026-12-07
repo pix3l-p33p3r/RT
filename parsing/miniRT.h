@@ -29,6 +29,17 @@ typedef struct s_elem
 	int		fd;
 }	t_elem;
 
+typedef struct s_parse_ctx
+{
+	t_vars	*vars;
+	char	*line;
+	t_ppm	*tex;
+	int		fd;
+}	t_parse_ctx;
+
+t_parse_ctx	*parse_ctx(void);
+void		parse_exit(void);
+
 t_vector	parse_vector(char *str, int *j);
 void		check_element(char *str);
 char		*ft_strchr2(char *s, int c);

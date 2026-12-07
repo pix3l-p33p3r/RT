@@ -26,10 +26,10 @@ int	indexation(char *line, int index)
 
 void	duplicate_error(char *line, int fd)
 {
+	(void)fd;
 	printf("Parsing Error : duplicate\n");
-	free(line);
-	close(fd);
-	exit(EXIT_FAILURE);
+	parse_ctx()->line = line;
+	parse_exit();
 }
 
 void	init_vars(t_elem *elem, char *str)
@@ -38,6 +38,7 @@ void	init_vars(t_elem *elem, char *str)
 	elem->count[1] = 0;
 	elem->count[2] = 0;
 	elem->fd = open(str, O_RDONLY);
+	parse_ctx()->fd = elem->fd;
 }
 
 void	missing_check(t_elem *elem)
@@ -45,6 +46,6 @@ void	missing_check(t_elem *elem)
 	if (!(elem->count[0] == 1 && elem->count[1] == 1))
 	{
 		printf("Parsing Error : missing Element\n");
-		exit(EXIT_FAILURE);
+		parse_exit();
 	}
 }

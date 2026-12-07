@@ -75,6 +75,7 @@ static void	init_scene_and_mlx(t_vars *vars, char *path)
 	vars->objects = ft_calloc(vars->len + 1, sizeof(t_object));
 	vars->len1 = 100;
 	vars->lights = ft_calloc(vars->len1 + 1, sizeof(t_light));
+	parse_ctx()->vars = vars;
 	check_element(path);
 	read_scenes(path, vars);
 	capture_rest_pose(vars);
