@@ -11,6 +11,9 @@
 /* ************************************************************************** */
 
 #include "main.h"
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 static void	free_objects(t_vars *vars)
 {
@@ -54,8 +57,28 @@ static void	free_mlx(t_vars *vars)
 	}
 }
 
+void	audio_stop(t_vars *vars)
+{
+	int	tries;
+
+	if (vars->audio_ctl > 2)
+		close(vars->audio_ctl);
+	vars->audio_ctl = -1;
+	tries = 0;
+	while (vars->audio_pid > 0 && tries++ < 50
+		&& waitpid(vars->audio_pid, NULL, WNOHANG) == 0)
+		usleep(10000);
+	if (vars->audio_pid > 0 && tries > 50)
+	{
+		kill(vars->audio_pid, SIGKILL);
+		waitpid(vars->audio_pid, NULL, 0);
+	}
+	vars->audio_pid = -1;
+}
+
 void	cleanup_vars(t_vars *vars)
 {
+	audio_stop(vars);
 	gpu_shutdown(vars);
 	free_objects(vars);
 	free(vars->lights);

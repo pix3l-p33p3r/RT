@@ -18,14 +18,16 @@ static char	*opt_label(int row)
 		return ("HUD");
 	if (row == 1)
 		return ("Stereo");
-	return ("Filter");
+	if (row == 2)
+		return ("Filter");
+	return ("Audio");
 }
 
 static char	*opt_value(int row, int v)
 {
-	if (row == 0 && v == 0)
+	if ((row == 0 || row == 3) && v == 0)
 		return ("< OFF >");
-	if (row == 0)
+	if (row == 0 || row == 3)
 		return ("< ON >");
 	if (row == 1 && v == 0)
 		return ("< MONO >");
@@ -47,6 +49,8 @@ void	opt_cycle(t_launch *l, int row, int step)
 	int	n;
 
 	n = 2 + row;
+	if (row == 3)
+		n = 2;
 	l->opt[row] = (l->opt[row] + step + n) % n;
 }
 
@@ -61,6 +65,8 @@ void	apply_launch_env(t_launch *l)
 	setenv("RT_STEREO", v, 1);
 	v[0] = (char)('0' + l->opt[2]);
 	setenv("RT_FILTER", v, 1);
+	v[0] = (char)('0' + l->opt[3]);
+	setenv("RT_AUDIO", v, 1);
 	if (l->mode == 3)
 		setenv("RT_HYBRID", "1", 1);
 	else
@@ -70,14 +76,18 @@ void	apply_launch_env(t_launch *l)
 void	draw_options(t_launch *l)
 {
 	int	r;
+	int	color;
 
 	mlx_string_put(l->mlx, l->win, 30, 296, 0x8B949E, "OPTIONS");
 	r = -1;
-	while (++r < 3)
+	while (++r < LAUNCH_OPTS)
 	{
+		color = 0x58A6FF;
+		if (l->col == 1 && r == l->orow)
+			color = 0xFFFFFF;
 		mlx_string_put(l->mlx, l->win, 36, 324 + r * 30, 0xE6EDF3,
 			opt_label(r));
-		mlx_string_put(l->mlx, l->win, 120, 324 + r * 30, 0x58A6FF,
+		mlx_string_put(l->mlx, l->win, 120, 324 + r * 30, color,
 			opt_value(r, l->opt[r]));
 	}
 }

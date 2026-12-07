@@ -29,6 +29,11 @@
 # define MAX_MIP 14
 # define LAUNCH_MAX 23
 # define LAUNCH_MODES 4
+# define LAUNCH_OPTS 4
+# define AUDIO_RATE 22050
+# define AUDIO_CHUNK 512
+# define AUDIO_REST -100
+# define AUDIO_SETPIPE_SZ 1031
 # define BACKWARD 0
 # define FORWARD 1
 
@@ -125,7 +130,7 @@ typedef struct s_launch
 	int		mode;
 	int		scene;
 	int		col;
-	int		opt[3];
+	int		opt[LAUNCH_OPTS];
 	int		orow;
 	char	*msg;
 }	t_launch;
@@ -240,7 +245,36 @@ typedef struct s_vars
 	int				drag_y;
 	t_object		*sel_obj;
 	t_hud			hud;
+	int				audio_pid;
+	int				audio_ctl;
+	int				audio_on;
 }	t_vars;
+
+typedef struct s_song
+{
+	float	base;
+	float	duty;
+	int		step_len;
+	int		drum;
+	int		lead[16];
+	int		bass[16];
+	int		trans[4];
+}	t_song;
+
+typedef struct s_synth
+{
+	t_song			song;
+	unsigned int	pos;
+	unsigned int	lfsr;
+	int				cur;
+	int				mute;
+	int				fd;
+	int				pid;
+	float			lf;
+	float			bf;
+	float			lph;
+	float			bph;
+}	t_synth;
 
 typedef struct s_norm
 {
@@ -360,6 +394,14 @@ void			launcher_start(t_launch *l);
 char			*mode_name(int i);
 char			*mode_hint(int i);
 void			opt_cycle(t_launch *l, int row, int step);
+void			audio_start(t_vars *vars, const char *scene);
+void			audio_toggle(t_vars *vars);
+void			audio_stop(t_vars *vars);
+void			synth_init(t_synth *s, const char *scene);
+void			synth_render(t_synth *s, unsigned char *buf, int n);
+void			pick_song(t_song *s, const char *scene);
+void			song_pop(t_song *s);
+void			song_techno(t_song *s);
 void			apply_launch_env(t_launch *l);
 void			draw_options(t_launch *l);
 int				gpu_init(t_vars *vars);

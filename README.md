@@ -99,6 +99,7 @@ Optional environment variables:
 - `RT_THREADS=N` — override CPU worker thread count (defaults to all online cores, up to 64)
 - `RT_HYBRID=1` — with `./rt-gpu`, the CPU threads render a band of rows alongside both GPUs (GPU+MT)
 - `RT_HUD=1` / `RT_FILTER=0..3` — start with the stats HUD visible / a color filter
+- `RT_AUDIO=0` — start with the scene music off (`M` turns it on)
 - `RT_STEREO=1` / `RT_STEREO=2` — start directly in **Anaglyph 3D** or **Side-by-Side VR**
 - `RT_MAX_FRAMES=N` — stop after `N` progressive AA frames and exit cleanly (`0` leaks)
 - `RT_EXPORT_PATH=out.ppm` — automatically save final frame to PPM on completion
@@ -136,6 +137,7 @@ Startup output:
 | `Space` / `+` / `-` | Pause/resume animation, speed up / slow down (1x–16x) |
 | Left-drag | Look around with the camera |
 | Right-drag | Move a shape across its plane (orbiting planets take the new orbit radius) |
+| `M` | Toggle the scene's 8-bit music on / off |
 | `P` | Export current frame to `render_out.ppm` |
 | `ESC` / `X` | Clean shutdown (frees all MLX, GPU, texture & matrix memory) |
 
@@ -152,7 +154,22 @@ Run `./rt -h` to print these controls, every environment variable, and every bui
 | GPU | `./rt-gpu` | both GPUs (OpenCL) |
 | GPU+MT | `./rt-gpu` with `RT_HYBRID=1` | both GPUs **and** the CPU threads, each on its own band of rows of the same frame |
 
-Options (any combination with any mode): HUD on/off, stereo (mono / anaglyph / side-by-side), color filter (off / sepia / grayscale / cartoon).
+Options (any combination with any mode): HUD on/off, stereo (mono / anaglyph / side-by-side), color filter (off / sepia / grayscale / cartoon), audio on/off.
+
+## 8-bit Scene Music (`M`)
+
+Every scene plays its own looping chiptune, synthesized live (no audio files): a pulse-wave lead, a triangle bass and a noise drum, mixed to 8-bit unsigned PCM at 22050 Hz.
+
+| Scenes | Theme |
+| :--- | :--- |
+| `solar_system`, `orbit_demo`, `milkyway_drift` | Slow A-minor space arpeggio |
+| `glass_demo`, `prism_vortex`, `mirror_demo`, `liquid_snowflake`, `stereo_soft_demo` | Bright 12.5%-duty crystal arpeggios |
+| `giza` | Hijaz-scale desert melody |
+| `pokeball`, `multi_spots_grid` | Fast major-key chiptune |
+| `logo_42`, `nixos_logo`, `secret`, `csg_torus_demo` | Driving techno bass and hi-hats |
+| everything else | Calm C-major loop |
+
+How it works: at startup `./rt` forks one audio process that renders the music and streams it to the first player it finds (`aplay`, `paplay` or `pw-cat`). `M` toggles it on and off. `RT_AUDIO=0` starts with the music off, and it never starts when `RT_MAX_FRAMES` is set (automated runs). If no player is installed, the renderer keeps running silently. On exit, the audio process is shut down with everything else (Valgrind: 0 bytes in 0 blocks for both processes).
 
 Keys: `Tab` / `Left` / `Right` change column, `Up` / `Down` select, `Space` changes the selected option, `Enter` starts, `Esc` quits.
 

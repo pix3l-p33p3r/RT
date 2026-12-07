@@ -111,6 +111,7 @@ int	main(int ac, char **av)
 		return (print_rt_help());
 	if (ac != 2 || check_extention(av[1]) == 1)
 		return (1);
+	audio_start(&vars, av[1]);
 	init_scene_and_mlx(&vars, av[1]);
 	if (!gpu_init(&vars))
 	{

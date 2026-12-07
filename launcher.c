@@ -84,6 +84,7 @@ int	run_launcher(void)
 			&l.img.line_length, &l.img.endian);
 	l.mode = 1;
 	l.col = 2;
+	l.opt[3] = 1;
 	mlx_hook(l.win, 2, 1L << 0, launcher_key, &l);
 	mlx_hook(l.win, 4, 1L << 2, launcher_click, &l);
 	mlx_hook(l.win, 17, 0, launcher_quit, &l);

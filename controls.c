@@ -103,6 +103,8 @@ int	handle_keypress(int keycode, t_vars *vars)
 		cycle_filter(vars);
 	else if (keycode == 103 || keycode == 107)
 		toggle_mode(keycode, vars);
+	else if (keycode == 109)
+		audio_toggle(vars);
 	else if (move_camera(keycode, &vars->camera)
 		|| rotate_camera(keycode, &vars->camera))
 	{

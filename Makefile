@@ -91,6 +91,10 @@ COMMON_SRCS = ./parsing/miniRT.c \
 		launcher_draw.c \
 		launcher_ui.c \
 		launcher_opt.c \
+		audio.c \
+		audio_synth.c \
+		audio_song.c \
+		audio_song2.c \
 		hud.c \
 		hud_sys.c \
 		main.c

@@ -17,7 +17,7 @@ static void	move_sel(t_launch *l, int step)
 	if (l->col == 0)
 		l->mode = (l->mode + step + LAUNCH_MODES) % LAUNCH_MODES;
 	else if (l->col == 1)
-		l->orow = (l->orow + step + 3) % 3;
+		l->orow = (l->orow + step + LAUNCH_OPTS) % LAUNCH_OPTS;
 	else
 		l->scene = (l->scene + step + l->nscene) % l->nscene;
 }
@@ -62,7 +62,7 @@ static int	click_left(t_launch *l, int y)
 		l->mode = row;
 		l->col = 0;
 	}
-	else if (y >= 308 && y < 308 + 3 * 30)
+	else if (y >= 308 && y < 308 + LAUNCH_OPTS * 30)
 	{
 		l->orow = (y - 308) / 30;
 		l->col = 1;
