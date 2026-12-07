@@ -1,0 +1,6 @@
+allowUnfree: true
+inputs:
+  nixpkgs:
+    url: github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c
+  nixpkgs-2405:
+    url: github:NixOS/nixpkgs/nixos-24.05

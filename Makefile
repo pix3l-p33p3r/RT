@@ -116,42 +116,9 @@ endif
 gpu : rt-ocl
 	chmod +x rt-gpu
 
-test_cone:
-	$(CC) $(CFLAGS) -o tests/test_cone_quad tests/test_cone_quad.c -lm
-	./tests/test_cone_quad
-
-test_reflect:
-	$(CC) $(CFLAGS) -o tests/test_reflect tests/test_reflect.c -lm
-	./tests/test_reflect
-
-test_refract:
-	$(CC) $(CFLAGS) -o tests/test_refract tests/test_refract.c -lm
-	./tests/test_refract
-
-test_surface:
-	$(CC) $(CFLAGS) -o tests/test_surface tests/test_surface.c -lm
-	./tests/test_surface
-
-test_shapes2:
-	$(CC) $(CFLAGS) -o tests/test_shapes2 tests/test_shapes2.c -lm
-	./tests/test_shapes2
-
-test_csg_torus:
-	$(CC) $(CFLAGS) -o tests/test_csg_torus tests/test_csg_torus.c -lm
-	./tests/test_csg_torus
-
-test_stereo:
-	$(CC) $(CFLAGS) -o tests/test_stereo tests/test_stereo.c -lm
-	./tests/test_stereo
-
-test_orbit:
-	$(CC) $(CFLAGS) -o tests/test_orbit tests/test_orbit.c -lm
-	./tests/test_orbit
-
 clean :
 	make clean -C ./libft
 	rm -rf $(OBJS)
-	rm -f tests/test_cone_quad tests/test_reflect tests/test_refract tests/test_surface tests/test_shapes2 tests/test_csg_torus tests/test_stereo tests/test_orbit
 
 fclean : clean
 	make fclean -C ./libft
@@ -159,4 +126,4 @@ fclean : clean
 
 re : fclean all
 
-.PHONY : all clean fclean re gpu rt-ocl test_cone test_reflect test_refract test_surface test_shapes2 test_csg_torus test_stereo test_orbit
+.PHONY : all clean fclean re gpu rt-ocl

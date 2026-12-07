@@ -35,7 +35,3 @@ rt_subject.txt
 .direnv/
 .devenv.flake.nix
 .pre-commit-config.yaml
-.envrc
-devenv.nix
-devenv.yaml
-devenv.lock
