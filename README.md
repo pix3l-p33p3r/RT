@@ -127,7 +127,7 @@ Startup output:
 | `W` `A` `S` `D` | Move camera forward / left / back / right |
 | `Q` / `E` | Move camera up / down |
 | `←` `→` `↑` `↓` | Yaw & pitch camera view direction |
-| `V` | Cycle **Mono → Red-Cyan Anaglyph 3D → Side-by-Side VR** |
+| `V` | Cycle **Mono → Red-Cyan Anaglyph 3D → Side-by-Side VR** (see [Stereoscopic 3D & VR](#stereoscopic-3d--vr-v)) |
 | `G` | Live toggle **Dual-GPU OpenCL ↔ CPU Pthreads** |
 | `K` | Toggle live stats HUD (FPS, frame time, CPU/GPU load, temperature) |
 | `F` | Cycle color filter **Off → Sepia → Grayscale → Cartoon** |
@@ -138,6 +138,26 @@ Startup output:
 | `ESC` / `X` | Clean shutdown (frees all MLX, GPU, texture & matrix memory) |
 
 Run `./rt -h` (or `./rt` with no arguments) to print these controls.
+
+## Stereoscopic 3D & VR (`V`)
+
+Press `V` to cycle the three camera modes live, or start in one with `RT_STEREO=0|1|2`. Each mode works on the CPU (`./rt`, `./rt-mt`) and on the GPU (`./rt-gpu`).
+
+| Mono (`RT_STEREO=0`) | Red-Cyan Anaglyph (`RT_STEREO=1`) | Side-by-Side VR (`RT_STEREO=2`) |
+| :---: | :---: | :---: |
+| ![Mono render](images/stereo_off.png) | ![Red-cyan anaglyph render](images/stereo_anaglyph.png) | ![Side-by-side VR render](images/stereo_sbs.png) |
+| One camera, the normal view | Wear red-cyan glasses (red over the left eye) | Each half is one eye: VR headset, phone viewer, or parallel viewing |
+
+How it works (`Material/stereo.c`, mirrored in `gpu/kernels/trace.cl`):
+- **Two eyes:** the left and right eyes sit `0.18` units to each side of the camera along its right axis.
+- **Shared focus:** both eye rays aim at the same point 8 units ahead, so objects at that distance appear on the screen plane, nearer objects pop out, and farther ones sink in.
+- **Anaglyph:** every pixel traces both eyes and keeps the left eye's red channel plus the right eye's green and blue. It costs about twice a mono frame.
+- **Side-by-side:** the left half of the window renders the left eye and the right half the right eye, each with the full field of view squeezed into half the width. It costs the same as mono.
+
+```bash
+RT_STEREO=1 ./rt-mt scenes/stereo_soft_demo.rt   # anaglyph
+RT_STEREO=2 ./rt-gpu scenes/stereo_soft_demo.rt  # side-by-side on the GPU
+```
 
 ## Build Targets
 
