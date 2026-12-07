@@ -207,6 +207,7 @@ build :
 	$(MAKE) mt
 	$(MAKE) gpu
 	$(MAKE) hd
+	$(MAKE) all
 	$(MAKE) clean
 
 .PHONY : all clean fclean re build mt ocl gpu rt-ocl hd

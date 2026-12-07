@@ -56,7 +56,7 @@ static void	print_build(void)
 		"  make ocl         ./rt-ocl  OpenCL + threads (Nix devShell)\n"
 		"  make gpu         ./rt-gpu  dual-GPU launcher (builds rt-ocl)\n"
 		"  make hd          4k planets + 8k sky into assets/hd\n"
-		"  make build       mt + ocl + gpu + hd, then clean\n"
+		"  make build       rt + mt + ocl + gpu + hd, then clean\n"
 		"  make clean | fclean | re\n");
 }
 
