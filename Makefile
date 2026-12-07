@@ -100,6 +100,22 @@ $(NAME) : $(OBJS)
 	make -C ./libft -j4
 	$(CC) $(CFLAGS) $(OBJS) ./libft/libft.a $(LDFLAGS) -o $(NAME)
 
+rt-ocl :
+ifeq ($(RT_NIX_OPENCL),1)
+	$(MAKE) clean
+	$(MAKE) -C ./libft fclean
+	$(MAKE) $(OBJS)
+	$(MAKE) -C ./libft -j4
+	$(CC) $(CFLAGS) $(OBJS) ./libft/libft.a $(LDFLAGS) -o rt-ocl
+	$(MAKE) clean
+	$(MAKE) -C ./libft fclean
+else
+	"$$HOME/.local/bin/nix-enter" bash -lc 'cd "$(CURDIR)" && nix develop --command $(MAKE) rt-ocl'
+endif
+
+gpu : rt-ocl
+	chmod +x rt-gpu
+
 test_cone:
 	$(CC) $(CFLAGS) -o tests/test_cone_quad tests/test_cone_quad.c -lm
 	./tests/test_cone_quad
@@ -139,8 +155,8 @@ clean :
 
 fclean : clean
 	make fclean -C ./libft
-	rm -rf $(NAME)
+	rm -rf $(NAME) rt-ocl rt_ocl
 
 re : fclean all
 
-.PHONY : all clean fclean re test_cone test_reflect test_refract test_surface test_shapes2 test_csg_torus test_stereo test_orbit
+.PHONY : all clean fclean re gpu rt-ocl test_cone test_reflect test_refract test_surface test_shapes2 test_csg_torus test_stereo test_orbit
