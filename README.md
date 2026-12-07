@@ -168,6 +168,7 @@ RT_STEREO=2 ./rt-gpu scenes/stereo_soft_demo.rt  # side-by-side on the GPU
 | `make ocl` | `./rt-ocl` OpenCL + pthreads build (inside the Nix devShell) |
 | `make gpu` | `./rt-ocl` + `./rt-gpu` dual-GPU launcher |
 | `make hd` | Downloads 4k planet / 8k Milky Way maps into `/goinfre/$USER/rt-assets` and links `assets/hd` for `scenes/solar_system_hd.rt` |
+| `make build` | `mt` + `ocl` + `gpu` + `hd` in one go (`./rt-mt`, `./rt-ocl`, `./rt-gpu`, HD textures), then `make clean` removes the object files |
 
 ## Realistic Solar System
 

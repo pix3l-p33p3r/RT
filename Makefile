@@ -85,6 +85,7 @@ COMMON_SRCS = ./parsing/miniRT.c \
 		mouse.c \
 		pick.c \
 		cleanup.c \
+		help.c \
 		hud.c \
 		hud_sys.c \
 		main.c
@@ -193,4 +194,10 @@ fclean : clean
 
 re : fclean all
 
-.PHONY : all clean fclean re mt ocl gpu rt-ocl hd
+build :
+	$(MAKE) mt
+	$(MAKE) gpu
+	$(MAKE) hd
+	$(MAKE) clean
+
+.PHONY : all clean fclean re build mt ocl gpu rt-ocl hd
