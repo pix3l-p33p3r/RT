@@ -22,7 +22,7 @@
 
 ## Highlights
 
-Built from scratch in **42-Norminette-clean C** (evolved from [mini-RT](https://github.com/pix3l-p33p3r/mini-RT)) with **full CPU + Dual-GPU OpenCL parity**, **zero memory leaks**, and **19 ready-to-render `.rt` scenes**:
+Built from scratch in **42-Norminette-clean C** (evolved from [mini-RT](https://github.com/pix3l-p33p3r/mini-RT)) with **full CPU + Dual-GPU OpenCL parity**, **zero memory leaks**, and **23 ready-to-render `.rt` scenes**:
 
 - **Mandatory Primitives (Analytic Equations):** Plane (`pl`), Sphere (`sp`), Cylinder (`cy`), Cone (`cn`) with translation/rotation transforms & zero-recompute MLX Expose redraw.
 - **Extra & Composed Shapes:** Möller–Trumbore Triangles (`tr`), Limited Half-Spheres (`hs`), Limited Disks (`dk`), Native Quadric Paraboloids (`pb`), Sphere-Traced Torus (`to`), and **Negative CSG Subtraction (`ns`)**.
@@ -37,6 +37,12 @@ Built from scratch in **42-Norminette-clean C** (evolved from [mini-RT](https://
 ## Render Gallery
 
 *Every image below is rendered directly by `./rt` / `./rt-gpu` — zero external rendering tools.*
+
+### Realistic Animated Solar System
+
+| ![Solar System — CPU, HD textures](images/solar_system.png) | ![Solar System — Dual-GPU OpenCL, HD textures](images/solar_system_gpu.png) |
+| :---: | :---: |
+| **CPU** (`./rt-mt scenes/solar_system_hd.rt`) — real planet maps, self-lit Sun, Milky Way sky | **Dual-GPU OpenCL** (`./rt-gpu scenes/solar_system_hd.rt`) — same textures sampled on the GPU |
 
 ### Showcase Art & Chromatic Dispersion
 
@@ -100,17 +106,17 @@ Optional environment variables:
 A reproducible Nix flake (`flake.nix`) bundles `ocl-icd`, `opencl-headers`, `intel-compute-runtime`, and `mesa.opencl` (pinned to `nixos-24.05` for Linux 5.15 cluster kernels). Launch in one command:
 
 ```bash
-./rt-gpu scenes/liquid_snowflake.rt
+make gpu && ./rt-gpu scenes/liquid_snowflake.rt
 ```
 
 Startup output:
 ```text
 [rt] OpenCL multi-GPU ready (2 device(s)):
-  - GPU #0: Mesa Intel(R) UHD Graphics 770 (ADL-S GT1) (2 CU) -> rows [0..66)
-  - GPU #1: AMD Radeon RX 6500 (radeonsi, navi24, ...) (16 CU) -> rows [66..600)
+  - GPU #0: AMD Radeon RX 6500 (radeonsi, navi24, ...) (16 CU) -> rows [0..533)
+  - GPU #1: Intel(R) UHD Graphics 770 (2 CU) -> rows [533..600)
 ```
 
-*(Builds a separate `rt_ocl` binary inside the Nix OpenCL environment so native `./rt` is never overwritten.)*
+*(Builds a separate `rt-ocl` binary inside the Nix OpenCL environment so native `./rt` is never overwritten.)*
 
 ---
 
@@ -189,7 +195,7 @@ Orbit fields after the material tokens: `orbit incl drift ecc node peri phase ax
 
 ## Verification & Quality Gates
 
-Run the complete verification suite (Norminette + 7 math unit tests + all 19 `.rt` scenes):
+Run the complete verification suite (Norminette + 8 math unit tests + all 23 `.rt` scenes):
 
 ```bash
 ./scripts/verify_all_scenes.sh
