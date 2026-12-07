@@ -97,6 +97,8 @@ make
 
 Optional environment variables:
 - `RT_THREADS=N` — override CPU worker thread count (defaults to all online cores, up to 64)
+- `RT_HYBRID=1` — with `./rt-gpu`, the CPU threads render a band of rows alongside both GPUs (GPU+MT)
+- `RT_HUD=1` / `RT_FILTER=0..3` — start with the stats HUD visible / a color filter
 - `RT_STEREO=1` / `RT_STEREO=2` — start directly in **Anaglyph 3D** or **Side-by-Side VR**
 - `RT_MAX_FRAMES=N` — stop after `N` progressive AA frames and exit cleanly (`0` leaks)
 - `RT_EXPORT_PATH=out.ppm` — automatically save final frame to PPM on completion
@@ -137,7 +139,22 @@ Startup output:
 | `P` | Export current frame to `render_out.ppm` |
 | `ESC` / `X` | Clean shutdown (frees all MLX, GPU, texture & matrix memory) |
 
-Run `./rt -h` (or `./rt` with no arguments) to print these controls.
+Run `./rt -h` to print these controls, every environment variable, and every build target.
+
+## Launcher (`./rt` with no arguments)
+
+`make build && ./rt` opens a launcher window: pick a **mode**, set the **options**, pick a **scene**, and press `Enter` (or click the selected row again). The launcher starts the matching binary with your choices.
+
+| Mode | Runs | What renders the frame |
+| :--- | :--- | :--- |
+| CPU | `./rt` | 1 CPU thread, no OpenCL |
+| MT | `./rt-mt` | all CPU cores (`RT_THREADS`) |
+| GPU | `./rt-gpu` | both GPUs (OpenCL) |
+| GPU+MT | `./rt-gpu` with `RT_HYBRID=1` | both GPUs **and** the CPU threads, each on its own band of rows of the same frame |
+
+Options (any combination with any mode): HUD on/off, stereo (mono / anaglyph / side-by-side), color filter (off / sepia / grayscale / cartoon).
+
+Keys: `Tab` / `Left` / `Right` change column, `Up` / `Down` select, `Space` changes the selected option, `Enter` starts, `Esc` quits.
 
 ## Stereoscopic 3D & VR (`V`)
 

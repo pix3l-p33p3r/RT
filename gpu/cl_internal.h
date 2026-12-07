@@ -90,6 +90,7 @@ typedef struct s_gpu
 	int			nobj;
 	int			nlight;
 	int			tex_ok;
+	int			cpu_rows;
 	float		*fb;
 	int			ok;
 }	t_gpu;
@@ -101,6 +102,8 @@ typedef struct s_gpu_job
 	t_vars		*vars;
 	float		amb[4];
 	int			ok;
+	pthread_t	tid;
+	int			started;
 }	t_gpu_job;
 
 typedef struct s_gpu_scene
@@ -120,5 +123,6 @@ void	pack_scene(t_gpu *g, t_vars *vars, t_gpu_scene *sc);
 int		cl_refresh_objects(t_gpu *g, t_vars *vars);
 int		cl_upload_tex(t_gpu *g, t_vars *vars);
 void	cl_pack_tex(t_gpu_obj *o, t_object *e, int ok);
+int		cl_cpu_share(t_gpu *g);
 
 #endif

@@ -41,6 +41,7 @@ static void	print_env(void)
 		"  RT_FILTER=0..3   Start with filter: off, sepia, gray, cartoon\n"
 		"  RT_HUD=1         Start with the stats HUD visible\n"
 		"  RT_USE_GPU=1     Render on the GPU (set by ./rt-gpu)\n"
+		"  RT_HYBRID=1      GPU+MT: GPUs and CPU threads share each frame\n"
 		"  RT_MAX_FRAMES=N  Stop after N frames and exit cleanly\n"
 		"  RT_EXPORT_PATH=f Save the last frame to PPM file f\n\n");
 }
@@ -60,6 +61,7 @@ static void	print_build(void)
 int	print_rt_help(void)
 {
 	printf("Usage: ./rt <scene.rt>   (same for ./rt-mt and ./rt-gpu)\n"
+		"       ./rt               launcher window: mode, options, scene\n"
 		"       ./rt -h | --help\n\n");
 	print_controls();
 	print_env();

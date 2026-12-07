@@ -95,23 +95,20 @@ void	cl_collect_devices(t_gpu *g)
 
 void	cl_assign_bands(t_gpu *g)
 {
-	unsigned int	total_cu;
-	int				i;
-	int				y;
-	int				rows;
+	long	total_cu;
+	long	avail;
+	int		i;
+	int		y;
+	int		rows;
 
-	total_cu = 0;
-	i = -1;
-	while (++i < g->ndevs)
-		total_cu += g->devs[i].cu;
-	if (total_cu == 0)
-		total_cu = (unsigned int)g->ndevs;
-	y = 0;
+	total_cu = cl_cpu_share(g);
+	avail = HEIGHT - g->cpu_rows;
+	y = g->cpu_rows;
 	i = -1;
 	while (++i < g->ndevs)
 	{
 		g->devs[i].y_start = y;
-		rows = (int)(((long)HEIGHT * g->devs[i].cu) / total_cu);
+		rows = (int)(avail * (long)g->devs[i].cu / total_cu);
 		if (rows < 1)
 			rows = 1;
 		if (i == g->ndevs - 1 || y + rows > HEIGHT - (g->ndevs - 1 - i))

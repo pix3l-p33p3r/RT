@@ -57,7 +57,10 @@ static void	hud_fmt_line1(t_vars *vars, char *buf, size_t sz)
 {
 	char	s[4][24];
 
-	if (vars->use_gpu && vars->gpu_ok)
+	if (vars->use_gpu && vars->gpu_ok && getenv("RT_HYBRID")
+		&& getenv("RT_HYBRID")[0] == '1')
+		snprintf(s[0], 24, "GPU+MT (%dT)", rt_thread_count());
+	else if (vars->use_gpu && vars->gpu_ok)
 		snprintf(s[0], 24, "GPU (OpenCL)");
 	else
 		snprintf(s[0], 24, "CPU (%dT)", rt_thread_count());

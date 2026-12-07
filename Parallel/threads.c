@@ -40,20 +40,18 @@ int	rt_thread_count(void)
 	return ((int)n);
 }
 
-static void	init_band(t_thr_arg *arg, t_vars *vars, int i, int chunk)
+static void	init_band(t_thr_arg *arg, t_vars *vars, int y0, int y1)
 {
 	arg->vars = vars;
-	arg->y0 = i * chunk;
-	arg->y1 = arg->y0 + chunk;
-	if (arg->y1 > HEIGHT)
-		arg->y1 = HEIGHT;
+	arg->y0 = y0;
+	arg->y1 = y1;
 	arg->xfact = 1.0f / ((float)WIDTH / 2.0f);
 	arg->yfact = 1.0f / ((float)HEIGHT / 2.0f);
 	arg->rng = (unsigned int)(vars->frames * 747796405u
-			+ (unsigned int)i * 2891336453u);
+			+ (unsigned int)y0 * 2891336453u);
 }
 
-void	threaded_raytrace(t_vars *vars)
+void	threaded_rows(t_vars *vars, int y0, int y1)
 {
 	int			n;
 	int			i;
@@ -61,14 +59,15 @@ void	threaded_raytrace(t_vars *vars)
 	pthread_t	ids[64];
 	t_thr_arg	args[64];
 
-	vars->frames++;
 	n = rt_thread_count();
-	chunk = (HEIGHT + n - 1) / n;
+	chunk = (y1 - y0 + n - 1) / n;
 	i = -1;
 	while (++i < n)
 	{
-		init_band(&args[i], vars, i, chunk);
-		if (args[i].y0 >= HEIGHT
+		init_band(&args[i], vars, y0 + i * chunk, y0 + (i + 1) * chunk);
+		if (args[i].y1 > y1)
+			args[i].y1 = y1;
+		if (args[i].y0 >= y1
 			|| pthread_create(&ids[i], NULL, row_worker, &args[i]) != 0)
 			ids[i] = 0;
 	}
@@ -76,4 +75,10 @@ void	threaded_raytrace(t_vars *vars)
 	while (++i < n)
 		if (ids[i])
 			pthread_join(ids[i], NULL);
+}
+
+void	threaded_raytrace(t_vars *vars)
+{
+	vars->frames++;
+	threaded_rows(vars, 0, HEIGHT);
 }

@@ -86,6 +86,11 @@ COMMON_SRCS = ./parsing/miniRT.c \
 		pick.c \
 		cleanup.c \
 		help.c \
+		launcher.c \
+		launcher_scan.c \
+		launcher_draw.c \
+		launcher_ui.c \
+		launcher_opt.c \
 		hud.c \
 		hud_sys.c \
 		main.c

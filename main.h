@@ -27,6 +27,8 @@
 # define EPSILON 0.0001f
 # define MAX_BOUNCES 5
 # define MAX_MIP 14
+# define LAUNCH_MAX 23
+# define LAUNCH_MODES 4
 # define BACKWARD 0
 # define FORWARD 1
 
@@ -112,6 +114,21 @@ typedef struct s_data
 	int		line_length;
 	int		endian;
 }	t_data;
+
+typedef struct s_launch
+{
+	void	*mlx;
+	void	*win;
+	t_data	img;
+	char	*scenes[LAUNCH_MAX];
+	int		nscene;
+	int		mode;
+	int		scene;
+	int		col;
+	int		opt[3];
+	int		orow;
+	char	*msg;
+}	t_launch;
 
 typedef struct s_image
 {
@@ -326,10 +343,25 @@ void			process_pixel(t_vars *vars, t_norm1 *norm, unsigned int *rng);
 void			raytrace_rows(t_thr_arg *arg);
 int				rt_thread_count(void);
 void			threaded_raytrace(t_vars *vars);
+void			threaded_rows(t_vars *vars, int y0, int y1);
 void			raytrace(t_vars *vars);
 void			cleanup_vars(t_vars *vars);
 int				close_hook(t_vars *vars);
 int				print_rt_help(void);
+void			my_mlx_put_pixel(t_data *img, int x, int y, unsigned int color);
+int				run_launcher(void);
+int				launcher_scan(t_launch *l);
+void			launcher_free(t_launch *l);
+int				launcher_draw(t_launch *l);
+int				launcher_key(int key, t_launch *l);
+int				launcher_click(int btn, int x, int y, t_launch *l);
+int				launcher_quit(t_launch *l);
+void			launcher_start(t_launch *l);
+char			*mode_name(int i);
+char			*mode_hint(int i);
+void			opt_cycle(t_launch *l, int row, int step);
+void			apply_launch_env(t_launch *l);
+void			draw_options(t_launch *l);
 int				gpu_init(t_vars *vars);
 void			gpu_shutdown(t_vars *vars);
 int				gpu_raytrace(t_vars *vars);

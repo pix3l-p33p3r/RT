@@ -97,12 +97,12 @@ static void	init_gpu_job(t_gpu_job *j, t_gpu *g, t_vars *vars, int idx)
 		j->amb[2] = vars->ambient->color.z;
 	}
 	j->ok = 0;
+	j->started = (pthread_create(&j->tid, NULL, gpu_worker, j) == 0);
 }
 
 int	gpu_raytrace(t_vars *vars)
 {
 	t_gpu		*g;
-	pthread_t	tids[MAX_GPUS];
 	t_gpu_job	jobs[MAX_GPUS];
 	int			i;
 	int			all_ok;
@@ -113,16 +113,14 @@ int	gpu_raytrace(t_vars *vars)
 	vars->frames++;
 	i = -1;
 	while (++i < g->ndevs)
-	{
 		init_gpu_job(&jobs[i], g, vars, i);
-		if (pthread_create(&tids[i], NULL, gpu_worker, &jobs[i]) != 0)
-			tids[i] = 0;
-	}
+	if (g->cpu_rows > 0)
+		threaded_rows(vars, 0, g->cpu_rows);
 	all_ok = 1;
 	while (--i >= 0)
 	{
-		if (tids[i])
-			pthread_join(tids[i], NULL);
+		if (jobs[i].started)
+			pthread_join(jobs[i].tid, NULL);
 		all_ok &= jobs[i].ok;
 	}
 	return (all_ok);

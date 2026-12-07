@@ -25,6 +25,9 @@ static void	print_gpu_summary(t_gpu *g)
 			g->devs[i].y_start, g->devs[i].y_start + g->devs[i].y_count);
 		i++;
 	}
+	if (g->cpu_rows > 0)
+		printf("  - CPU: %d threads -> rows [0..%d) (GPU+MT hybrid)\n",
+			rt_thread_count(), g->cpu_rows);
 	fflush(stdout);
 }
 

@@ -35,6 +35,30 @@ int	cl_refresh_objects(t_gpu *g, t_vars *vars)
 	return (1);
 }
 
+int	cl_cpu_share(t_gpu *g)
+{
+	int		total_cu;
+	int		cpu_w;
+	char	*env;
+	int		i;
+
+	total_cu = 0;
+	i = -1;
+	while (++i < g->ndevs)
+		total_cu += (int)g->devs[i].cu;
+	if (total_cu == 0)
+		total_cu = g->ndevs;
+	g->cpu_rows = 0;
+	env = getenv("RT_HYBRID");
+	if (!env || strcmp(env, "1") != 0)
+		return (total_cu);
+	cpu_w = rt_thread_count() / 8;
+	if (cpu_w < 1)
+		cpu_w = 1;
+	g->cpu_rows = (int)((long)HEIGHT * cpu_w / (total_cu + cpu_w));
+	return (total_cu);
+}
+
 void	gpu_sync_motion(t_vars *vars)
 {
 	t_gpu	*g;
