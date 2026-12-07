@@ -80,11 +80,16 @@ int	close_hook(t_vars *vars)
 int	print_rt_help(void)
 {
 	printf("Usage: ./rt <scene.rt> | ./rt -h\n\n"
-		"Keyboard controls:\n"
+		"Keyboard & mouse controls:\n"
 		"  W / S          Move camera forward / backward\n"
 		"  A / D          Strafe camera left / right\n"
 		"  Q / E          Move camera up / down\n"
 		"  Arrow keys     Rotate camera yaw / pitch\n"
+		"  Left-Drag      Mouse-drag camera look\n"
+		"  Right-Drag     Move clicked shape across its horizontal plane\n"
+		"  F              Cycle color filter (OFF / Sepia / Gray / Cartoon)\n"
+		"  Space          Pause / resume animation\n"
+		"  + / -          Double / halve animation speed (1x..16x)\n"
 		"  K              Toggle live stats HUD bar (FPS, CPU/GPU, TMP)\n"
 		"  G              Toggle GPU (OpenCL) / CPU renderer\n"
 		"  V              Cycle Stereo/VR mode (OFF / Anaglyph / SBS)\n"

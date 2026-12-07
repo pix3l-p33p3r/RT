@@ -41,15 +41,15 @@ int	loop(t_vars *vars)
 			close_hook(vars);
 		return (0);
 	}
-	if (vars->animate)
+	if (vars->animate && !vars->anim_paused)
 	{
 		apply_scene_motion(vars);
 		reset_accum(vars);
 	}
 	t0 = hud_now_sec();
 	raytrace(vars);
-	if (vars->animate)
-		vars->tick++;
+	if (vars->animate && !vars->anim_paused)
+		vars->tick += vars->anim_step;
 	hud_update(vars, (hud_now_sec() - t0) * 1000.0);
 	render(vars);
 	return (0);
@@ -64,10 +64,14 @@ static void	init_env(t_vars *vars)
 	env = getenv("RT_STEREO");
 	if (env && atoi(env) >= 0 && atoi(env) <= 2)
 		vars->stereo_mode = atoi(env);
+	env = getenv("RT_FILTER");
+	if (env && atoi(env) >= 0 && atoi(env) <= 3)
+		vars->filter_mode = atoi(env);
 	env = getenv("RT_MAX_FRAMES");
 	vars->max_frames = 1337;
 	if (env && atoi(env) > 0)
 		vars->max_frames = atoi(env);
+	vars->anim_step = 1;
 	vars->hud.cpu_pct = -1;
 	vars->hud.gpu_pct = -1;
 	vars->hud.temp_c = -1;
@@ -91,6 +95,9 @@ static void	init_scene_and_mlx(t_vars *vars, char *path)
 	vars->mlx = mlx_init();
 	vars->win = mlx_new_window(vars->mlx, WIDTH, HEIGHT, "rt");
 	vars->mlx_img = new_mlx_img(vars);
+	mlx_hook(vars->win, 4, 1L << 2, mouse_press, vars);
+	mlx_hook(vars->win, 5, 1L << 3, mouse_release, vars);
+	mlx_hook(vars->win, 6, 1L << 6, mouse_move, vars);
 }
 
 int	main(int ac, char **av)

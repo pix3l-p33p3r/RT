@@ -37,17 +37,17 @@ static void	pack_obj(t_gpu_obj *o, t_object *e)
 	o->radius = e->radius;
 	o->height = e->height;
 	o->shininess = 0.0f;
-	if (e->has_material)
+	if (e->has_material && (e->pattern != PAT_PPM || e->mirror > 0.0f))
 		o->shininess = e->shininess;
 	o->reflectivity = e->reflectivity;
 	o->mirror = e->mirror;
 	o->transp = e->transp;
-	o->ior = e->ior;
-	o->pattern = e->pattern;
+	o->ior = fmaxf(e->ior, 1.0f);
+	o->pattern = e->pattern + (e->no_cast * (6 - e->pattern));
+	if (e->emit)
+		o->pattern = 5;
 	o->bump = e->bump;
 	o->is_neg = e->is_neg;
-	if (o->ior < 1.0f)
-		o->ior = 1.0f;
 	if (e->type == SPHERE)
 		o->radius = e->scale.x;
 }

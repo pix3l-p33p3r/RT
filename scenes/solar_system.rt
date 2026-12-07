@@ -1,31 +1,47 @@
-# Solar system, 2026-11-24. -Z is up. Distances and orbits are JPL Horizons
-# DE441, Sun-centered, ecliptic of J2000. One Earth year = 260 frames.
-# Diameters are enlarged (sqrt of real diameter, Sun is a flat disk) so
-# Mercury is visible. Real sizes would be a few pixels or less.
-# NASA fact sheet diameters: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
-# Horizons: https://ssd.jpl.nasa.gov/horizons/
-A 0.05 24,28,48
-C 0,-42,-18 0,0,-0.45 58
-L 0,0,-1.8 0.95 255,236,210
-# visible Sun, lifted off the ecliptic so it does not eclipse every planet
-dk 0,0,-1.98 0,0,-1 0.32 255,214,90 0.15
-# Mercury  A=0.3871 AU  e=0.2056  i=7.003 deg  year=0.241 Earth
-sp -0.16087,0.07280,-1.80000 0.0990 176,168,158 0 0 1 0 0 0.10019672 0.12223185 0 0.20563741 0.84294448 0.50964483 0.97469578 0.19354876
-# Venus  A=0.7233 AU  e=0.0067  i=3.394 deg  year=0.616 Earth
-sp 0.06319,0.35456,-1.80000 0.1559 232,196,120 0 0 1 0 0 0.03922615 0.05924450 0 0.00674076 1.33697546 0.96001942 5.39127335 0.36166733
-# Earth  A=0.9990 AU  e=0.0160  i=0.004 deg  year=1.000 Earth
-sp 0.23681,0.43320,-1.80000 0.1600 70,130,220 0 0 1 0 0 0.02416610 0.00006509 0 0.01604372 3.03987000 5.08264965 5.53648543 0.49952297
-# Mars  A=1.5238 AU  e=0.0934  i=1.847 deg  year=1.884 Earth
-sp -0.29264,0.75356,-1.80000 0.1168 196,82,48 0 0 1 0 0 0.01282949 0.03224365 0 0.09338949 0.86358513 5.00341687 2.21897754 0.76187985
-# Jupiter  A=5.2040 AU  e=0.0482  i=1.303 deg  year=11.883 Earth
-sp -1.89602,1.86830,-1.80000 0.5357 214,176,132 0 0 1 0 0 0.00203370 0.02274748 0 0.04824171 1.75422760 4.78086920 2.02751950 2.60199104
-# Saturn  A=9.5383 AU  e=0.0551  i=2.489 deg  year=29.496 Earth
-sp 4.59062,1.03044,-1.80000 0.4918 224,196,148 0 0 1 0 0 0.00081930 0.04343301 0 0.05508576 1.98453335 5.91398948 4.99645956 4.76913014
-# Saturn rings, same orbit, enlarged with the planet
-dk 4.59062,1.03044,-1.82000 0,0,-1 1.1558 210,186,140 0.05 0.55 1 0 0 0.00081930 0.04343301 0 0.05508576 1.98453335 5.91398948 4.99645956 4.76913014
-# Uranus  A=19.2605 AU  e=0.0477  i=0.772 deg  year=84.648 Earth
-sp 4.36984,8.67752,-1.80000 0.3203 168,220,220 0 0 1 0 0 0.00028549 0.01347907 0 0.04766069 1.29193801 1.61707490 4.57190875 9.63026664
-# Neptune  A=30.0657 AU  e=0.0097  i=1.772 deg  year=165.089 Earth
-sp 14.91392,0.77516,-1.80000 0.3153 64,104,210 0 0 1 0 0 0.00014638 0.03092145 0 0.00966870 2.30111503 4.90500588 5.42713303 15.03283963
-# Pluto  A=39.7459 AU  e=0.2515  i=17.292 deg  year=250.935 Earth
-sp 10.05438,-14.65624,-1.80000 0.0700 196,176,164 0 0 1 0 0 0.00009630 0.30180998 0 0.25145541 1.92753337 2.00418882 0.91894338 19.87296853
+# Realistic animated Solar System (relative, not absolute, proportions).
+# Coords: +X right, +Y forward, -Z up. The Sun is the only light source.
+# st / et / ed = self-lit sphere / torus / disk (own color, casts no shadow).
+# ps = lit planet sphere that casts no shadow (no giant fake eclipses).
+# Sphere fields: pos diameter color mirror transp ior pattern bump [ppm]
+#                orbit incl drift ecc node peri phase axis
+# Right-drag a planet to move it onto a new orbit radius.
+# Textures: Solar System Scope (solarsystemscope.com/textures), CC BY 4.0.
+A 0.035 120,140,200
+C 0,-26,-4.4 0,0,0 40
+
+# Sunlight, soft (radius 0.9) so planets get smooth day/night terminators
+L 0,0,0 1.0 255,246,232 0.9
+
+# Milky Way sky dome around the whole scene
+st 0,0,0 400 6,8,16 0 0 1.0 4 0 assets/milky_way.ppm
+# Sun
+st 0,0,0 6.2 255,170,60 0 0 1.0 4 0 assets/sun.ppm
+
+# Mercury
+ps 4.214,0.854,0 0.62 150,145,140 0 0 1.0 4 0 assets/mercury.ppm 0.0200 0.02 0 0 0 0 0.20 4.3
+# Venus
+ps -4.399,2.956,0 1.02 230,190,120 0 0 1.0 4 0 assets/venus.ppm 0.0145 0.01 0 0 0 0 2.55 5.3
+# Earth + Moon
+ps 6.298,1.608,0 1.08 60,110,170 0 0 1.0 4 0 assets/earth.ppm 0.0118 0 0 0 0 0 0.25 6.5
+ps 6.831,2.113,0 0.32 170,170,170 0 0 1.0 4 0 assets/moon.ppm 0.0118 0.03 0 0 0 0 0.30 7.15
+# Mars
+ps -7.210,2.977,0 0.78 190,100,60 0 0 1.0 4 0 assets/mars.ppm 0.0095 0.03 0 0 0 0 2.75 7.8
+# Jupiter
+ps 9.690,1.464,0 2.90 200,170,130 0 0 1.0 4 0 assets/jupiter.ppm 0.0052 0 0 0 0 0 0.15 9.8
+# Saturn + tilted translucent self-lit ring
+ps -11.493,3.450,0 2.45 215,190,140 0 0 1.0 4 0 assets/saturn.ppm 0.0038 0 0 0 0 0 2.85 12.0
+ed -11.493,3.450,0 0.10,-0.42,-0.90 5.80 168,150,118 0 0.45 1.0 0 0 0.0038 0 0 0 0 0 2.85 12.0
+# Uranus
+ps 13.360,-3.457,0 1.55 170,215,225 0 0 1.0 4 0 assets/uranus.ppm 0.0027 0 0 0 0 0 6.03 13.8
+# Neptune
+ps -15.310,-1.666,0 1.50 70,110,210 0 0 1.0 4 0 assets/neptune.ppm 0.0021 0 0 0 0 0 3.25 15.4
+
+# Thin self-lit orbit lines
+et 0,0,0 0,0,-1 4.3 0.016 70,78,96 0 0.55 1.0 0 0
+et 0,0,0 0,0,-1 5.3 0.016 70,78,96 0 0.55 1.0 0 0
+et 0,0,0 0,0,-1 6.5 0.018 70,78,96 0 0.55 1.0 0 0
+et 0,0,0 0,0,-1 7.8 0.018 70,78,96 0 0.55 1.0 0 0
+et 0,0,0 0,0,-1 9.8 0.020 70,78,96 0 0.55 1.0 0 0
+et 0,0,0 0,0,-1 12.0 0.022 70,78,96 0 0.55 1.0 0 0
+et 0,0,0 0,0,-1 13.8 0.024 70,78,96 0 0.55 1.0 0 0
+et 0,0,0 0,0,-1 15.4 0.026 70,78,96 0 0.55 1.0 0 0

@@ -14,8 +14,13 @@
 
 void	free_ppm(t_ppm *ppm)
 {
+	int	l;
+
 	if (!ppm)
 		return ;
+	l = 0;
+	while (++l < ppm->nlev)
+		free(ppm->lev[l]);
 	free(ppm->rgb);
 	free(ppm);
 }
@@ -96,31 +101,7 @@ t_ppm	*load_ppm(const char *path)
 		&& h[2] <= 8192 && h[3] <= 8192 && h[0] > 0 && h[0] <= 255)
 		ppm = read_ppm_body(fp, h);
 	fclose(fp);
+	if (ppm)
+		build_mips(ppm);
 	return (ppm);
-}
-
-t_vector	sample_ppm(t_ppm *ppm, float u, float v)
-{
-	int		x;
-	int		y;
-	size_t	idx;
-
-	if (!ppm || !ppm->rgb || ppm->w <= 0 || ppm->h <= 0)
-		return (new_vec(1.0f, 0.0f, 1.0f));
-	u = u - floorf(u);
-	v = v - floorf(v);
-	x = (int)(u * (float)ppm->w);
-	y = (int)(v * (float)ppm->h);
-	if (x < 0)
-		x = 0;
-	if (y < 0)
-		y = 0;
-	if (x >= ppm->w)
-		x = ppm->w - 1;
-	if (y >= ppm->h)
-		y = ppm->h - 1;
-	idx = ((size_t)y * (size_t)ppm->w + (size_t)x) * 3;
-	return (new_vec((float)ppm->rgb[idx] / 255.0f,
-			(float)ppm->rgb[idx + 1] / 255.0f,
-			(float)ppm->rgb[idx + 2] / 255.0f));
 }

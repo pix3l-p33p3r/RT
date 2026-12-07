@@ -48,6 +48,7 @@ COMMON_SRCS = ./parsing/miniRT.c \
 		camera.c \
 		Image/image.c \
 		Image/image_utils.c \
+		Image/filter.c \
 		Image/export_ppm.c \
 		Transformation/init_matrix.c \
 		Transformation/transfor_matrix.c \
@@ -67,6 +68,8 @@ COMMON_SRCS = ./parsing/miniRT.c \
 		Material/refract.c \
 		Material/surface.c \
 		Material/ppm.c \
+		Material/ppm_sample.c \
+		Material/ppm_mip.c \
 		Material/stereo.c \
 		Objects/Cylinder.c \
 		Objects/Cylinder_utils.c \
@@ -79,6 +82,8 @@ COMMON_SRCS = ./parsing/miniRT.c \
 		Objects/Torus.c \
 		Objects/Csg.c \
 		controls.c \
+		mouse.c \
+		pick.c \
 		cleanup.c \
 		hud.c \
 		hud_sys.c \
@@ -86,6 +91,10 @@ COMMON_SRCS = ./parsing/miniRT.c \
 
 CPU_SRCS = $(COMMON_SRCS) \
 		Parallel/single.c \
+		gpu/cl_stub.c
+
+MT_SRCS = $(COMMON_SRCS) \
+		Parallel/threads.c \
 		gpu/cl_stub.c
 
 OCL_SRCS = $(COMMON_SRCS) \
@@ -98,16 +107,26 @@ OCL_SRCS = $(COMMON_SRCS) \
 		gpu/cl_motion.c
 
 OBJS = $(CPU_SRCS:.c=.o)
+MT_OBJS = $(MT_SRCS:.c=.o)
 OCL_OBJS = $(OCL_SRCS:.c=.o)
 
 all : $(NAME)
 
-%.o : %.c
+HEADERS = main.h parsing/miniRT.h parsing/get_next_line/get_next_line.h \
+	libft/libft.h gpu/cl_internal.h
+
+%.o : %.c $(HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(NAME) : $(OBJS)
 	$(MAKE) -C ./libft -j4
 	$(CC) $(CFLAGS) $(OBJS) ./libft/libft.a $(LDFLAGS) -o $(NAME)
+
+mt : rt-mt
+
+rt-mt : $(MT_OBJS)
+	$(MAKE) -C ./libft -j4
+	$(CC) $(CFLAGS) $(MT_OBJS) ./libft/libft.a $(LDFLAGS) -pthread -o rt-mt
 
 ocl : rt-ocl
 
@@ -137,14 +156,40 @@ rt-gpu :
 		'"' > rt-gpu
 	@chmod +x rt-gpu
 
+HD_DIR ?= /goinfre/$(USER)/rt-assets
+HD_URL = https://www.solarsystemscope.com/textures/download
+HD_MAPS = sun:sun:4096 mercury:mercury:4096 venus_atmosphere:venus:4096 \
+	earth_daymap:earth:4096 moon:moon:4096 mars:mars:4096 \
+	jupiter:jupiter:4096 saturn:saturn:4096 uranus:uranus:4096 \
+	neptune:neptune:4096 stars_milky_way:milky_way:8192
+MAGICK := $(shell command -v magick 2>/dev/null || echo convert)
+
+hd :
+	@mkdir -p $(HD_DIR)
+	@for m in $(HD_MAPS); do \
+		src=$${m%%:*}; rest=$${m#*:}; dst=$${rest%%:*}; w=$${rest##*:}; \
+		if [ ! -f "$(HD_DIR)/$$dst.ppm" ]; then \
+			echo "[hd] $$dst ($${w}px)"; \
+			for r in 8k 4k 2k; do \
+				curl -sfL -A "Mozilla/5.0" -o "$(HD_DIR)/$$src.jpg" \
+					"$(HD_URL)/$${r}_$$src.jpg" && break; \
+			done; \
+			$(MAGICK) "$(HD_DIR)/$$src.jpg" -resize "$${w}x>" -depth 8 \
+				-strip "ppm:$(HD_DIR)/$$dst.ppm" || exit 1; \
+			rm -f "$(HD_DIR)/$$src.jpg"; \
+		fi; \
+	done
+	@ln -sfn $(HD_DIR) assets/hd
+	@echo "[hd] ready: ./rt-mt scenes/solar_system_hd.rt"
+
 clean :
 	$(MAKE) clean -C ./libft
-	rm -rf $(OBJS) $(OCL_OBJS)
+	rm -rf $(OBJS) $(MT_OBJS) $(OCL_OBJS)
 
 fclean : clean
 	$(MAKE) fclean -C ./libft
-	rm -rf $(NAME) rt-ocl rt_ocl rt-gpu
+	rm -rf $(NAME) rt-mt rt-ocl rt_ocl rt-gpu
 
 re : fclean all
 
-.PHONY : all clean fclean re ocl gpu rt-ocl
+.PHONY : all clean fclean re mt ocl gpu rt-ocl hd

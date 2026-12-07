@@ -59,6 +59,7 @@ void	render(t_vars *vars)
 {
 	int				x;
 	int				y;
+	t_vector		c;
 	unsigned int	final_color;
 
 	if (!vars->mlx_img)
@@ -69,8 +70,11 @@ void	render(t_vars *vars)
 		x = 0;
 		while (x < WIDTH)
 		{
-			final_color = rgb_to_int(vars->image->red[y][x],
-					vars->image->green[y][x], vars->image->blue[y][x]);
+			c = apply_filter(vars->filter_mode,
+					new_vec(vars->image->red[y][x],
+						vars->image->green[y][x],
+						vars->image->blue[y][x]));
+			final_color = rgb_to_int(c.x, c.y, c.z);
 			my_mlx_put_pixel(vars->mlx_img, x, y, final_color);
 			x++;
 		}

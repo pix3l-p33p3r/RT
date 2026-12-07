@@ -487,7 +487,7 @@ static float3	gpu_surface_color(float3 p, GpuObj o)
 	float	u;
 	float	v;
 
-	if (o.pattern == 0 || o.pattern == 4)
+	if (o.pattern == 0 || o.pattern >= 4)
 		return (base_c);
 	if (o.type == 1 || o.type == 6)
 	{
@@ -621,7 +621,7 @@ static float3	gpu_shadow_atten(float3 p, float3 ldir, float ldist,
 
 	for (int i = 0; i < nobj; i++)
 	{
-		if (i == self_id || objs[i].is_neg)
+		if (i == self_id || objs[i].is_neg || objs[i].pattern >= 5)
 			continue ;
 		GpuObj o = objs[i];
 		float t = 1e30f;
@@ -731,8 +731,10 @@ static float3	trace_one_ray(float3 ro, float3 rd, __global const GpuObj *objs,
 				&shininess, &reflectivity, &mirror, &transp, &ior, &oid))
 			break ;
 		float3 p = ro + rd * tmin;
-		float3 lit = shade_direct(p, n, rd, col, shininess, reflectivity, oid,
-				objs, nobj, lights, nlight, ambient, seed);
+		float3 lit = col;
+		if (objs[oid].pattern != 5)
+			lit = shade_direct(p, n, rd, col, shininess, reflectivity, oid,
+					objs, nobj, lights, nlight, ambient, seed);
 		if ((mirror <= 0.0f && transp <= 0.0f) || bounce == 5)
 		{
 			rgb += lit * wmask;

@@ -34,3 +34,15 @@ int	cl_refresh_objects(t_gpu *g, t_vars *vars)
 	}
 	return (1);
 }
+
+void	gpu_sync_motion(t_vars *vars)
+{
+	t_gpu	*g;
+
+	if (!vars->gpu_ok || !vars->gpu)
+		return ;
+	g = (t_gpu *)vars->gpu;
+	if (!g->scene_uploaded)
+		return ;
+	cl_refresh_objects(g, vars);
+}

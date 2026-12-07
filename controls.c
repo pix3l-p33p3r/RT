@@ -69,8 +69,17 @@ static int	rotate_camera(int keycode, t_camera *cam)
 	return (1);
 }
 
-static void	toggle_gpu(t_vars *vars)
+static void	toggle_mode(int keycode, t_vars *vars)
 {
+	if (keycode == 107)
+	{
+		vars->hud.show = !vars->hud.show;
+		vars->hud.last_poll = 0.0;
+		if (vars->hud.show)
+			hud_poll_sys(&vars->hud);
+		blit_frame(vars);
+		return ;
+	}
 	vars->use_gpu = !vars->use_gpu;
 	if (vars->use_gpu && !vars->gpu_ok && !gpu_init(vars))
 		vars->use_gpu = 0;
@@ -90,21 +99,17 @@ int	handle_keypress(int keycode, t_vars *vars)
 		export_ppm(vars, "render_out.ppm");
 	else if (keycode == 118)
 		cycle_stereo(vars);
-	else if (keycode == 103)
-		toggle_gpu(vars);
-	else if (keycode == 107)
-	{
-		vars->hud.show = !vars->hud.show;
-		vars->hud.last_poll = 0.0;
-		if (vars->hud.show)
-			hud_poll_sys(&vars->hud);
-		blit_frame(vars);
-	}
+	else if (keycode == 102)
+		cycle_filter(vars);
+	else if (keycode == 103 || keycode == 107)
+		toggle_mode(keycode, vars);
 	else if (move_camera(keycode, &vars->camera)
 		|| rotate_camera(keycode, &vars->camera))
 	{
 		rebuild_camera(&vars->camera);
 		reset_accum(vars);
 	}
+	else
+		handle_anim_key(keycode, vars);
 	return (0);
 }

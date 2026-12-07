@@ -28,7 +28,27 @@ int	check_extra_shapes(t_vars *var, char *line, int i)
 		return (check_torus(var, line, i), 1);
 	if (ft_strncmp(line, "ns ", 3) == 0)
 		return (check_neg_sphere(var, line, i), 1);
-	return (0);
+	return (check_flagged(var, line, i));
+}
+
+int	check_flagged(t_vars *var, char *line, int i)
+{
+	char	kind;
+
+	kind = line[0];
+	if (ft_strncmp(line, "st ", 3) == 0 || ft_strncmp(line, "ps ", 3) == 0)
+		check_sphere(var, line, i);
+	else if (ft_strncmp(line, "et ", 3) == 0)
+		check_torus(var, line, i);
+	else if (ft_strncmp(line, "ed ", 3) == 0)
+		check_disk(var, line, i);
+	else
+		return (0);
+	if (kind == 'p')
+		var->objects[var->pos - 1].no_cast = 1;
+	else
+		var->objects[var->pos - 1].emit = 1;
+	return (1);
 }
 
 void	check_triangle(t_vars *var, char *line, int i)

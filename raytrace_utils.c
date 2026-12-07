@@ -62,6 +62,7 @@ void	raytrace_rows(t_thr_arg *arg)
 
 void	raytrace(t_vars *vars)
 {
+	update_tex_lod(vars);
 	if (vars->use_gpu && vars->gpu_ok && gpu_raytrace(vars))
 		return ;
 	threaded_raytrace(vars);

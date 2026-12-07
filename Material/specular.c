@@ -57,9 +57,12 @@ t_vector	compute_color(t_vars *vars, t_info *info, t_ray *camera_ray)
 	t_vector	diff_color;
 	t_vector	spc_color;
 
+	if (info->e->emit)
+		return (sample_surface_color(info));
 	diff_color = diffuse(info, vars);
 	spc_color = new_vec(0, 0, 0);
-	if (info->e->has_material == 1 && info->e->shininess > 0)
+	if (info->e->has_material == 1 && info->e->shininess > 0
+		&& (info->e->pattern != PAT_PPM || info->e->mirror > 0.0f))
 		spc_color = specular_highlight(info, vars, camera_ray);
 	color = add_vec(diff_color, spc_color);
 	color = add_vec(color, vars->ambient->color);

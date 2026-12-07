@@ -2,6 +2,7 @@
 *.o
 *.a
 rt
+rt-mt
 rt-ocl
 rt_ocl
 rt-gpu
@@ -36,3 +37,4 @@ rt_subject.txt
 .direnv/
 .devenv.flake.nix
 .pre-commit-config.yaml
+assets/hd

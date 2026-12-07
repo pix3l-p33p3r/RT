@@ -78,7 +78,7 @@ Built from scratch in **42-Norminette-clean C** (evolved from [mini-RT](https://
 
 ## Quick Start
 
-### 1. Build & Run (CPU Multi-Threaded — Default)
+### 1. Build & Run (CPU — `make` single-thread, `make mt` multi-thread)
 
 Requires MiniLibX (`-lmlx -lXext -lX11`), `-lm`, `-pthread`, and `-lOpenCL` (OpenCL headers are vendored in `third_party/OpenCL/`).
 
@@ -123,8 +123,31 @@ Startup output:
 | `←` `→` `↑` `↓` | Yaw & pitch camera view direction |
 | `V` | Cycle **Mono → Red-Cyan Anaglyph 3D → Side-by-Side VR** |
 | `G` | Live toggle **Dual-GPU OpenCL ↔ CPU Pthreads** |
+| `K` | Toggle live stats HUD (FPS, frame time, CPU/GPU load, temperature) |
+| `F` | Cycle color filter **Off → Sepia → Grayscale → Cartoon** |
+| `Space` / `+` / `-` | Pause/resume animation, speed up / slow down (1x–16x) |
+| Left-drag | Look around with the camera |
+| Right-drag | Move a shape across its plane (orbiting planets take the new orbit radius) |
 | `P` | Export current frame to `render_out.ppm` |
 | `ESC` / `X` | Clean shutdown (frees all MLX, GPU, texture & matrix memory) |
+
+Run `./rt -h` (or `./rt` with no arguments) to print these controls.
+
+## Build Targets
+
+| Command | Output |
+| :--- | :--- |
+| `make` | `./rt` single-threaded CPU renderer (no OpenCL, no pthreads) |
+| `make mt` | `./rt-mt` multi-threaded CPU renderer |
+| `make ocl` | `./rt-ocl` OpenCL + pthreads build (inside the Nix devShell) |
+| `make gpu` | `./rt-ocl` + `./rt-gpu` dual-GPU launcher |
+| `make hd` | Downloads 4k planet / 8k Milky Way maps into `/goinfre/$USER/rt-assets` and links `assets/hd` for `scenes/solar_system_hd.rt` |
+
+## Realistic Solar System
+
+`scenes/solar_system.rt` animates the Sun and eight planets (plus the Moon) on Kepler orbits with real surface maps, a Milky Way sky dome, and a self-lit Sun as the only light. The repository ships 2048×1024 maps. `make hd` fetches higher resolution maps for `scenes/solar_system_hd.rt`, and textures are mip-mapped so distant planets stay clean while close-ups use full detail. Textures are CPU-only: the OpenCL path renders planets in flat colors.
+
+Planet and sky textures: [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ---
 
@@ -157,6 +180,10 @@ All objects remain backwards-compatible with standard `.rt` scenes and accept op
 | `pb` | `pb cx,cy,cz ax,ay,az diam height R,G,B [mat...]` | Quadric paraboloid |
 | `to` | `to cx,cy,cz nx,ny,nz major_r minor_r R,G,B [mat...]` | Native torus (SDF sphere-traced) |
 | `ns` | `ns cx,cy,cz diam` | Negative CSG sphere (carves solid objects) |
+| `st` / `et` / `ed` | same as `sp` / `to` / `dk` | Self-lit (emissive) sphere / torus / disk: shows its own color, casts no shadow |
+| `ps` | same as `sp` | Lit sphere that casts no shadow (planets without fake giant eclipses) |
+
+Orbit fields after the material tokens: `orbit incl drift ecc node peri phase axis` (angular speed per frame, inclination, drift, eccentricity, node, periapsis, start phase, semi-major axis).
 
 ---
 

@@ -34,3 +34,8 @@ void	gpu_reset_camera(t_vars *vars)
 {
 	(void)vars;
 }
+
+void	gpu_sync_motion(t_vars *vars)
+{
+	(void)vars;
+}

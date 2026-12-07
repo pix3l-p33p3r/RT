@@ -60,6 +60,7 @@ void		check_cone(t_vars *var, char *line, int i);
 void		check_triangle(t_vars *var, char *line, int i);
 void		check_half_sphere(t_vars *var, char *line, int i);
 int			check_extra_shapes(t_vars *var, char *line, int i);
+int			check_flagged(t_vars *var, char *line, int i);
 void		check_disk(t_vars *var, char *line, int i);
 void		check_paraboloid(t_vars *var, char *line, int i);
 void		check_dir_light(t_vars *var, char *line, int i);

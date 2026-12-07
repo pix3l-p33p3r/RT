@@ -26,6 +26,7 @@
 # define HEIGHT 600
 # define EPSILON 0.0001f
 # define MAX_BOUNCES 5
+# define MAX_MIP 14
 # define BACKWARD 0
 # define FORWARD 1
 
@@ -57,6 +58,11 @@ typedef struct s_ppm
 	int				w;
 	int				h;
 	unsigned char	*rgb;
+	int				nlev;
+	int				lod;
+	int				lw[MAX_MIP];
+	int				lh[MAX_MIP];
+	unsigned char	*lev[MAX_MIP];
 }	t_ppm;
 
 typedef struct s_vector
@@ -149,6 +155,8 @@ typedef struct s_object
 	t_vector	home;
 	t_ppm		*tex;
 	int			is_neg;
+	int			emit;
+	int			no_cast;
 	t_matrix	**gtfm;
 	int			(*hit)(t_ray *ray, struct s_info *info);
 }	t_object;
@@ -206,6 +214,13 @@ typedef struct s_vars
 	void			*gpu;
 	int				animate;
 	int				tick;
+	int				filter_mode;
+	int				anim_paused;
+	int				anim_step;
+	int				drag_mode;
+	int				drag_x;
+	int				drag_y;
+	t_object		*sel_obj;
 	t_hud			hud;
 }	t_vars;
 
@@ -318,6 +333,7 @@ int				gpu_init(t_vars *vars);
 void			gpu_shutdown(t_vars *vars);
 int				gpu_raytrace(t_vars *vars);
 void			gpu_reset_camera(t_vars *vars);
+void			gpu_sync_motion(t_vars *vars);
 void			reset_accum(t_vars *vars);
 void			capture_rest_pose(t_vars *vars);
 void			apply_scene_motion(t_vars *vars);
@@ -326,6 +342,14 @@ void			rot_peri(t_object *o, float *x, float *y);
 void			tilt_node(t_object *o, float x1, float y1, t_vector *p);
 void			rebuild_camera(t_camera *cam);
 int				handle_keypress(int keycode, t_vars *vars);
+void			handle_anim_key(int keycode, t_vars *vars);
+int				mouse_press(int btn, int x, int y, t_vars *vars);
+int				mouse_release(int btn, int x, int y, t_vars *vars);
+int				mouse_move(int x, int y, t_vars *vars);
+void			pick_shape(t_vars *vars, int x, int y);
+void			drag_shape(t_vars *vars, int x, int y);
+t_vector		apply_filter(int mode, t_vector c);
+void			cycle_filter(t_vars *vars);
 void			export_ppm(t_vars *vars, const char *path);
 void			object_uv(t_info *info, float *u, float *v);
 t_vector		sample_surface_color(t_info *info);
@@ -333,6 +357,8 @@ void			apply_bump(t_info *info);
 t_ppm			*load_ppm(const char *path);
 void			free_ppm(t_ppm *ppm);
 t_vector		sample_ppm(t_ppm *ppm, float u, float v);
+void			build_mips(t_ppm *p);
+void			update_tex_lod(t_vars *vars);
 t_matrix		*create_matrix(int rows, int cols);
 int				loop(t_vars *vars);
 int				test_intersection(t_ray *ray, t_object *objects, t_info *info);

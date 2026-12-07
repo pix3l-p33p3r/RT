@@ -97,7 +97,8 @@ t_vector	shadow_atten(t_light *light, t_object *objects, t_info *info)
 	while (objects[++i].gtfm)
 	{
 		test.e = &objects[i];
-		if (objects[i].is_neg || info->e == &objects[i]
+		if (objects[i].is_neg || objects[i].emit || objects[i].no_cast
+			|| info->e == &objects[i]
 			|| !objects[i].hit(&norm.light_ray, &test)
 			|| length(sub_vec(test.hitpoint, norm.light_ray.point1))
 			>= norm.lighdist || point_in_neg(test.hitpoint, objects) >= 0)
