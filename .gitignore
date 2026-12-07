@@ -4,6 +4,7 @@
 rt
 rt-ocl
 rt_ocl
+rt-gpu
 miniRT
 miniRTbonus
 tests/test_cone_quad
