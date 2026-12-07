@@ -157,7 +157,7 @@ rt-gpu :
 		'"' > rt-gpu
 	@chmod +x rt-gpu
 
-HD_DIR ?= /goinfre/$(USER)/rt-assets
+HD_DIR ?= $(if $(wildcard /goinfre/$(USER)),/goinfre/$(USER),$(HOME)/.cache)/rt-assets
 HD_URL = https://www.solarsystemscope.com/textures/download
 HD_MAPS = sun:sun:4096 mercury:mercury:4096 venus_atmosphere:venus:4096 \
 	earth_daymap:earth:4096 moon:moon:4096 mars:mars:4096 \
