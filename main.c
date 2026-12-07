@@ -98,6 +98,8 @@ int	main(int ac, char **av)
 	t_vars	vars;
 
 	vars = (t_vars){0};
+	if (ac == 2 && (strcmp(av[1], "-h") == 0 || strcmp(av[1], "--help") == 0))
+		return (print_rt_help());
 	if (ac != 2 || check_extention(av[1]) == 1)
 		return (1);
 	init_scene_and_mlx(&vars, av[1]);

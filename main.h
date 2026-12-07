@@ -313,6 +313,7 @@ void			threaded_raytrace(t_vars *vars);
 void			raytrace(t_vars *vars);
 void			cleanup_vars(t_vars *vars);
 int				close_hook(t_vars *vars);
+int				print_rt_help(void);
 int				gpu_init(t_vars *vars);
 void			gpu_shutdown(t_vars *vars);
 int				gpu_raytrace(t_vars *vars);

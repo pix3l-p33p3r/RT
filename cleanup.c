@@ -76,3 +76,19 @@ int	close_hook(t_vars *vars)
 	exit(0);
 	return (0);
 }
+
+int	print_rt_help(void)
+{
+	printf("Usage: ./rt <scene.rt> | ./rt -h\n\n"
+		"Keyboard controls:\n"
+		"  W / S          Move camera forward / backward\n"
+		"  A / D          Strafe camera left / right\n"
+		"  Q / E          Move camera up / down\n"
+		"  Arrow keys     Rotate camera yaw / pitch\n"
+		"  K              Toggle live stats HUD bar (FPS, CPU/GPU, TMP)\n"
+		"  G              Toggle GPU (OpenCL) / CPU renderer\n"
+		"  V              Cycle Stereo/VR mode (OFF / Anaglyph / SBS)\n"
+		"  P              Export current frame to render_out.ppm\n"
+		"  ESC / X        Exit cleanly (0 leaks)\n");
+	return (0);
+}
