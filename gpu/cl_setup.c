@@ -88,6 +88,8 @@ static void	release_device(t_gpu_dev *d)
 		clReleaseMemObject(d->b_objs);
 	if (d->b_lights)
 		clReleaseMemObject(d->b_lights);
+	if (d->b_tex)
+		clReleaseMemObject(d->b_tex);
 	if (d->kern)
 		clReleaseKernel(d->kern);
 	if (d->prog)

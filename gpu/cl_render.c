@@ -33,6 +33,7 @@ static void	set_kernel_args(t_gpu_job *j)
 	clSetKernelArg(d->kern, 9, sizeof(int), &d->y_start);
 	clSetKernelArg(d->kern, 10, sizeof(int), &d->y_count);
 	clSetKernelArg(d->kern, 11, sizeof(int), &j->vars->frames);
+	clSetKernelArg(d->kern, 12, sizeof(cl_mem), &d->b_tex);
 }
 
 static void	accum_band(t_gpu_job *j)

@@ -63,6 +63,7 @@ typedef struct s_ppm
 	int				lw[MAX_MIP];
 	int				lh[MAX_MIP];
 	unsigned char	*lev[MAX_MIP];
+	size_t			goff[MAX_MIP];
 }	t_ppm;
 
 typedef struct s_vector

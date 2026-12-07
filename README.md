@@ -145,7 +145,7 @@ Run `./rt -h` (or `./rt` with no arguments) to print these controls.
 
 ## Realistic Solar System
 
-`scenes/solar_system.rt` animates the Sun and eight planets (plus the Moon) on Kepler orbits with real surface maps, a Milky Way sky dome, and a self-lit Sun as the only light. The repository ships 2048×1024 maps. `make hd` fetches higher resolution maps for `scenes/solar_system_hd.rt`, and textures are mip-mapped so distant planets stay clean while close-ups use full detail. Textures are CPU-only: the OpenCL path renders planets in flat colors.
+`scenes/solar_system.rt` animates the Sun and eight planets (plus the Moon) on Kepler orbits with real surface maps, a Milky Way sky dome, and a self-lit Sun as the only light. The repository ships 2048×1024 maps. `make hd` fetches higher resolution maps for `scenes/solar_system_hd.rt`, and textures are mip-mapped so distant planets stay clean while close-ups use full detail. The OpenCL path uploads the same textures (all mip levels in one atlas per GPU) and samples them with the same UV mapping and bilinear filter as the CPU.
 
 Planet and sky textures: [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

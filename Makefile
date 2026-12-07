@@ -104,7 +104,8 @@ OCL_SRCS = $(COMMON_SRCS) \
 		gpu/cl_scene.c \
 		gpu/cl_camera.c \
 		gpu/cl_render.c \
-		gpu/cl_motion.c
+		gpu/cl_motion.c \
+		gpu/cl_tex.c
 
 OBJS = $(CPU_SRCS:.c=.o)
 MT_OBJS = $(MT_SRCS:.c=.o)

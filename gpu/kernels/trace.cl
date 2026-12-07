@@ -18,6 +18,9 @@ typedef struct {
 	int		pattern;
 	float	bump;
 	int		is_neg;
+	int		tex_off;
+	int		tex_w;
+	int		tex_h;
 } GpuObj;
 
 typedef struct {
@@ -527,6 +530,44 @@ static float3	gpu_apply_bump(float3 p, float3 n, float bump)
 	return (norm3(n + t1 * du + t2 * dv));
 }
 
+static float3	tex_fetch(__global const uchar *t, GpuObj o, int x, int y)
+{
+	x = ((x % o.tex_w) + o.tex_w) % o.tex_w;
+	y = clamp(y, 0, o.tex_h - 1);
+	int i = o.tex_off + (y * o.tex_w + x) * 3;
+	return ((float3)((float)t[i], (float)t[i + 1], (float)t[i + 2])
+		* (1.0f / 255.0f));
+}
+
+/* Same UV mapping and bilinear filter as the CPU path (Material/surface.c). */
+static float3	sample_tex(__global const uchar *t, GpuObj o, float3 p)
+{
+	float	u;
+	float	v;
+
+	if (o.type == 1 || o.type == 6)
+	{
+		float3 d = norm3(p - V3(o.pos));
+		u = 0.5f + atan2(d.y, d.x) / (2.0f * 3.14159265f);
+		v = 0.5f + asin(clamp(d.z, -1.0f, 1.0f)) / 3.14159265f;
+	}
+	else
+	{
+		u = p.x * 0.125f;
+		v = p.y * 0.125f;
+	}
+	float fx = (u - floor(u)) * (float)o.tex_w - 0.5f;
+	float fy = (v - floor(v)) * (float)o.tex_h - 0.5f;
+	int x = (int)floor(fx);
+	int y = (int)floor(fy);
+	fx -= (float)x;
+	fy -= (float)y;
+	float3 top = mix(tex_fetch(t, o, x, y), tex_fetch(t, o, x + 1, y), fx);
+	float3 bot = mix(tex_fetch(t, o, x, y + 1),
+			tex_fetch(t, o, x + 1, y + 1), fx);
+	return (mix(top, bot, fy));
+}
+
 static int	intersect(float3 ro, float3 rd, __global const GpuObj *objs,
 		int nobj, float *tmin, float3 *n, float3 *col,
 		float *shininess, float *reflectivity, float *mirror,
@@ -709,7 +750,7 @@ static float3	shade_direct(float3 p, float3 n, float3 rd, float3 col,
 
 static float3	trace_one_ray(float3 ro, float3 rd, __global const GpuObj *objs,
 		int nobj, __global const GpuLight *lights, int nlight,
-		float3 ambient, uint *seed)
+		float3 ambient, uint *seed, __global const uchar *tex)
 {
 	float3	rgb = (float3)(0.0f, 0.0f, 0.0f);
 	float3	wmask = (float3)(1.0f, 1.0f, 1.0f);
@@ -731,6 +772,8 @@ static float3	trace_one_ray(float3 ro, float3 rd, __global const GpuObj *objs,
 				&shininess, &reflectivity, &mirror, &transp, &ior, &oid))
 			break ;
 		float3 p = ro + rd * tmin;
+		if (objs[oid].tex_w > 0)
+			col = sample_tex(tex, objs[oid], p);
 		float3 lit = col;
 		if (objs[oid].pattern != 5)
 			lit = shade_direct(p, n, rd, col, shininess, reflectivity, oid,
@@ -756,6 +799,8 @@ static float3	trace_one_ray(float3 ro, float3 rd, __global const GpuObj *objs,
 				if (intersect(rorg, rdir, objs, nobj, &rt, &rn, &rc,
 						&rsh, &rrf, &rmr, &rtr, &rior, &roid))
 				{
+					if (objs[roid].tex_w > 0)
+						rc = sample_tex(tex, objs[roid], rorg + rdir * rt);
 					float3 rlit = shade_direct(rorg + rdir * rt, rn, rdir, rc,
 							rsh, rrf, roid, objs, nobj, lights, nlight,
 							ambient, seed);
@@ -814,7 +859,8 @@ __kernel void	trace_frame(__global float *out,
 		int height,
 		int y_start,
 		int y_count,
-		int frame)
+		int frame,
+		__global const uchar *tex)
 {
 	int		id;
 	int		x;
@@ -859,7 +905,8 @@ __kernel void	trace_frame(__global float *out,
 			ro = V3(cam->origin);
 			rd = norm3(V3(cam->center) + V3(cam->u) * nx + V3(cam->v) * ny - ro);
 		}
-		float3 c = trace_one_ray(ro, rd, objs, nobj, lights, nlight, ambient, &seed);
+		float3 c = trace_one_ray(ro, rd, objs, nobj, lights, nlight, ambient,
+				&seed, tex);
 		if (cam->stereo_mode == 1)
 		{
 			if (pass == 0)

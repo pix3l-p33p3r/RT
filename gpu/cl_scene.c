@@ -64,7 +64,10 @@ void	pack_scene(t_gpu *g, t_vars *vars, t_gpu_scene *sc)
 		g->nlight = 32;
 	i = -1;
 	while (++i < g->nobj)
+	{
 		pack_obj(&sc->objs[i], &vars->objects[i]);
+		cl_pack_tex(&sc->objs[i], &vars->objects[i], g->tex_ok);
+	}
 	i = -1;
 	while (++i < g->nlight)
 	{
@@ -108,19 +111,15 @@ int	cl_upload_scene(t_gpu *g, t_vars *vars)
 	t_gpu_scene	sc;
 	int			i;
 
-	if (g->scene_uploaded && vars->animate)
-		return (cl_refresh_objects(g, vars));
 	if (g->scene_uploaded)
-		return (1);
+		return (cl_refresh_objects(g, vars));
+	cl_upload_tex(g, vars);
 	ft_bzero(&sc, sizeof(sc));
 	pack_scene(g, vars, &sc);
-	i = 0;
-	while (i < g->ndevs)
-	{
+	i = -1;
+	while (++i < g->ndevs)
 		if (!upload_to_dev(g, &g->devs[i], &sc))
 			return (0);
-		i++;
-	}
 	g->scene_uploaded = 1;
 	return (1);
 }

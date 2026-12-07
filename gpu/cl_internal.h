@@ -37,6 +37,9 @@ typedef struct s_gpu_obj
 	int		pattern;
 	float	bump;
 	int		is_neg;
+	int		tex_off;
+	int		tex_w;
+	int		tex_h;
 }	t_gpu_obj;
 
 typedef struct s_gpu_light
@@ -71,6 +74,7 @@ typedef struct s_gpu_dev
 	cl_mem				b_cam;
 	cl_mem				b_objs;
 	cl_mem				b_lights;
+	cl_mem				b_tex;
 	cl_uint				cu;
 	cl_uint				vendor_id;
 	char				name[128];
@@ -85,6 +89,7 @@ typedef struct s_gpu
 	int			scene_uploaded;
 	int			nobj;
 	int			nlight;
+	int			tex_ok;
 	float		*fb;
 	int			ok;
 }	t_gpu;
@@ -113,5 +118,7 @@ int		cl_upload_scene(t_gpu *g, t_vars *vars);
 void	cl_pack_cam(t_gpu_cam *c, t_vars *vars);
 void	pack_scene(t_gpu *g, t_vars *vars, t_gpu_scene *sc);
 int		cl_refresh_objects(t_gpu *g, t_vars *vars);
+int		cl_upload_tex(t_gpu *g, t_vars *vars);
+void	cl_pack_tex(t_gpu_obj *o, t_object *e, int ok);
 
 #endif
